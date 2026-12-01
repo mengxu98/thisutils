@@ -134,7 +134,6 @@ Rcpp::List sparse_group_stats_impl(Rcpp::S4 x, Rcpp::IntegerVector group, int n_
 RcppExport SEXP _thisutils_sparse_group_stats_impl(SEXP xSEXP, SEXP groupSEXP, SEXP n_groupsSEXP, SEXP use_expm1SEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< Rcpp::S4 >::type x(xSEXP);
     Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type group(groupSEXP);
     Rcpp::traits::input_parameter< int >::type n_groups(n_groupsSEXP);

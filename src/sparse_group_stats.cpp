@@ -1,7 +1,7 @@
 #include <Rcpp.h>
 #include <cmath>
 
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 Rcpp::List sparse_group_stats_impl(Rcpp::S4 x, Rcpp::IntegerVector group,
                                    int n_groups, bool use_expm1) {
   const Rcpp::IntegerVector dim = x.slot("Dim");

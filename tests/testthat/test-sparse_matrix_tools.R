@@ -240,3 +240,24 @@ test_that("sparse group statistics reject invalid codes before coercion", {
   x@x <- NaN
   expect_error(sparse_group_stats(x, 1, 2), "finite, non-negative")
 })
+
+test_that("sparse group statistics do not initialize the random seed", {
+  x <- Matrix::sparseMatrix(i = 1L, j = 1L, x = 1)
+  seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+  if (!is.null(seed)) {
+    rm(".Random.seed", envir = .GlobalEnv)
+  }
+  tryCatch(
+    {
+      sparse_group_stats(x, 1L, 1L)
+      expect_false(exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE))
+    },
+    finally = {
+      if (!is.null(seed)) {
+        assign(".Random.seed", seed, envir = .GlobalEnv)
+      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+        rm(".Random.seed", envir = .GlobalEnv)
+      }
+    }
+  )
+})
