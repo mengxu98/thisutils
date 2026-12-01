@@ -10,8 +10,9 @@
 #' @param expr An optional expression to evaluate while capturing its standard output,
 #' messages, and warnings, then re-printing them with `log_message()` formatting.
 #' The evaluated result is returned invisibly unless it is visible by default.
-#' @param verbose Whether to print the message.
-#' Default is `TRUE`.
+#' @param verbose Whether to print formatted output. If `NULL`, uses
+#' `options(log_message.verbose)` or `TRUE` when that option is unset.
+#' Without `expr`, warnings still signal and errors still stop when `FALSE`.
 #' @param message_type Type of message.
 #' Could be choose one of `"info"`, `"success"`, `"warning"`, `"error"`, `"running"`, and `"ask"`.
 #' When `"ask"` is used, the function will prompt the user for a Yes/No/Cancel response using [utils::askYesNo],
@@ -382,7 +383,7 @@ log_message <- function(
   verbose <- get_verbose(verbose)
   message_type <- match.arg(message_type)
 
-  if (!expr_supplied && !verbose && !(message_type %in% c("error", "ask"))) {
+  if (!expr_supplied && !verbose && !(message_type %in% c("warning", "error", "ask"))) {
     return(invisible(NULL))
   }
 
@@ -440,17 +441,14 @@ log_message <- function(
   if (!expr_supplied) {
     # 'ask' is not silenced by verbose = FALSE, matching error and the Python/Shell versions:
     # Prompt text is emitted by emit_message; askYesNo uses an empty prompt to avoid duplicate printing.
-    if (!verbose && message_type != "ask") {
-      return(invisible(NULL))
-    }
-
     if (message_type == "ask") {
       emit_message(msg)
       return(utils::askYesNo(msg = ""))
     }
 
-    emit_message(msg)
-
+    if (verbose) {
+      emit_message(msg)
+    }
     if (identical(message_type, "warning")) {
       plain_warning <- tryCatch(
         cli::ansi_strip(cli::format_inline(msg, .envir = .envir)),

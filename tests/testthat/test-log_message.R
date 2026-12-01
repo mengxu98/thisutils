@@ -7,7 +7,31 @@ test_that("log_message success produces message", {
 })
 
 test_that("log_message warning produces message", {
-  expect_message(log_message("test warning", message_type = "warning"))
+  expect_warning(
+    expect_message(log_message("Test warning", message_type = "warning")),
+    "Test warning"
+  )
+})
+
+test_that("quiet log_message still signals one warning without a formatted message", {
+  old <- options("log_message.verbose")
+  on.exit(options(old), add = TRUE)
+  for (quiet in c("argument", "option")) {
+    options(log_message.verbose = quiet == "argument")
+    args <- list("Test {.arg value}", message_type = "warning")
+    if (quiet == "argument") {
+      args$verbose <- FALSE
+    }
+    warnings <- character()
+    expect_no_message(withCallingHandlers(
+      do.call(log_message, args),
+      warning = function(w) {
+        warnings <<- c(warnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    ))
+    expect_identical(warnings, "Test `value`")
+  }
 })
 
 test_that("log_message error throws error", {
