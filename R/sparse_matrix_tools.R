@@ -364,3 +364,53 @@ aggregate_matrix <- function(
   }
   Matrix::t(agg_mat)
 }
+
+#' @title Sum and count positive sparse entries by column group
+#'
+#' @param x A `dgCMatrix` containing finite, non-negative values.
+#' @param group A vector of one-based integer codes, one per column of `x`.
+#' @param n_groups Number of output groups, including empty groups.
+#' @param transform Transform applied before summation: `"identity"` or `"expm1"`.
+#'
+#' @return A list with dense numeric matrices `sum` and `detected`, one row
+#'   per input row and one column per group code. Input row names are preserved.
+#'   Counts omit stored and implicit zeros. An overflowing sum is `Inf`.
+#' @md
+#' @export
+#' @examples
+#' x <- Matrix::sparseMatrix(i = c(1, 2), j = c(1, 2), x = c(2, 3))
+#' sparse_group_stats(x, group = c(2L, 1L), n_groups = 2L)
+sparse_group_stats <- function(
+  x,
+  group,
+  n_groups,
+  transform = c("identity", "expm1")
+) {
+  if (!inherits(x, "dgCMatrix")) {
+    cli::cli_abort("{.arg x} must be a {.cls dgCMatrix}")
+  }
+  if (
+    !is.numeric(n_groups) || is.complex(n_groups) ||
+      length(n_groups) != 1L || !is.null(dim(n_groups)) ||
+      !is.finite(n_groups) || n_groups < 0 ||
+      n_groups > .Machine$integer.max || n_groups != floor(n_groups)
+  ) {
+    cli::cli_abort("{.arg n_groups} must be a non-negative integer")
+  }
+  if (
+    !is.numeric(group) || is.complex(group) || !is.null(dim(group)) ||
+      length(group) != ncol(x) || anyNA(group) ||
+      (length(group) && (min(group) < 1 || max(group) > n_groups)) ||
+      (!is.integer(group) && any(group != floor(group)))
+  ) {
+    cli::cli_abort(
+      "{.arg group} must contain one integer code between 1 and {.arg n_groups} per column"
+    )
+  }
+  sparse_group_stats_impl(
+    x,
+    as.integer(group),
+    as.integer(n_groups),
+    match.arg(transform) == "expm1"
+  )
+}

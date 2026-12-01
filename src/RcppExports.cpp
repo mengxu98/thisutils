@@ -129,6 +129,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// sparse_group_stats_impl
+Rcpp::List sparse_group_stats_impl(Rcpp::S4 x, Rcpp::IntegerVector group, int n_groups, bool use_expm1);
+RcppExport SEXP _thisutils_sparse_group_stats_impl(SEXP xSEXP, SEXP groupSEXP, SEXP n_groupsSEXP, SEXP use_expm1SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::S4 >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< int >::type n_groups(n_groupsSEXP);
+    Rcpp::traits::input_parameter< bool >::type use_expm1(use_expm1SEXP);
+    rcpp_result_gen = Rcpp::wrap(sparse_group_stats_impl(x, group, n_groups, use_expm1));
+    return rcpp_result_gen;
+END_RCPP
+}
 // split_indices
 std::vector<std::vector<int>> split_indices(IntegerVector group, int n);
 RcppExport SEXP _thisutils_split_indices(SEXP groupSEXP, SEXP nSEXP) {
@@ -166,6 +180,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_thisutils_compute_lisi_matrix", (DL_FUNC) &_thisutils_compute_lisi_matrix, 8},
     {"_thisutils_matrix_to_table", (DL_FUNC) &_thisutils_matrix_to_table, 5},
     {"_thisutils_sparse_pearson_block_cpp", (DL_FUNC) &_thisutils_sparse_pearson_block_cpp, 10},
+    {"_thisutils_sparse_group_stats_impl", (DL_FUNC) &_thisutils_sparse_group_stats_impl, 4},
     {"_thisutils_split_indices", (DL_FUNC) &_thisutils_split_indices, 2},
     {"_thisutils_table_to_matrix", (DL_FUNC) &_thisutils_table_to_matrix, 5},
     {NULL, NULL, 0}

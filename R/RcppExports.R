@@ -77,6 +77,10 @@ sparse_pearson_block_cpp <- function(cross_products, x_means, y_means, x_sds, y_
     .Call(`_thisutils_sparse_pearson_block_cpp`, cross_products, x_means, y_means, x_sds, y_sds, n_observations, allow_neg, remove_na, remove_inf, threshold)
 }
 
+sparse_group_stats_impl <- function(x, group, n_groups, use_expm1) {
+    .Call(`_thisutils_sparse_group_stats_impl`, x, group, n_groups, use_expm1)
+}
+
 #' @title Split indices.
 #'
 #' @description An optimised version of split for the special case of splitting row indices into groups.
