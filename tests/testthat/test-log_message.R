@@ -14,8 +14,10 @@ test_that("log_message warning produces message", {
 })
 
 test_that("quiet log_message still signals one warning without a formatted message", {
+  old <- options("log_message.verbose")
+  on.exit(options(old), add = TRUE)
   for (quiet in c("argument", "option")) {
-    withr::local_options(log_message.verbose = quiet == "argument")
+    options(log_message.verbose = quiet == "argument")
     args <- list("Test {.arg value}", message_type = "warning")
     if (quiet == "argument") {
       args$verbose <- FALSE
