@@ -387,7 +387,7 @@ sparse_group_stats <- function(
   transform = c("identity", "expm1")
 ) {
   if (!inherits(x, "dgCMatrix")) {
-    cli::cli_abort("{.arg x} must be a {.cls dgCMatrix}")
+    log_message("{.arg x} must be a {.cls dgCMatrix}", message_type = "error")
   }
   if (
     !is.numeric(n_groups) || is.complex(n_groups) ||
@@ -395,7 +395,7 @@ sparse_group_stats <- function(
       !is.finite(n_groups) || n_groups < 0 ||
       n_groups > .Machine$integer.max || n_groups != floor(n_groups)
   ) {
-    cli::cli_abort("{.arg n_groups} must be a non-negative integer")
+    log_message("{.arg n_groups} must be a non-negative integer", message_type = "error")
   }
   if (
     !is.numeric(group) || is.complex(group) || !is.null(dim(group)) ||
@@ -403,8 +403,9 @@ sparse_group_stats <- function(
       (length(group) && (min(group) < 1 || max(group) > n_groups)) ||
       (!is.integer(group) && any(group != floor(group)))
   ) {
-    cli::cli_abort(
-      "{.arg group} must contain one integer code between 1 and {.arg n_groups} per column"
+    log_message(
+      "{.arg group} must contain one integer code between 1 and {.arg n_groups} per column",
+      message_type = "error"
     )
   }
   sparse_group_stats_impl(
