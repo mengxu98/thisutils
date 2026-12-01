@@ -53,7 +53,7 @@ f <- function() {
   }
 }
 f_evaluated <- try_get(expr = f())
-#> ℹ [2026-12-01 02:52:52] Value is larger than 0.5
+#> ℹ [2026-12-01 05:14:11] Value is larger than 0.5
 print(f_evaluated)
 #> [1] 0.6870228
 ```
