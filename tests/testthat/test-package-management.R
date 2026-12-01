@@ -108,7 +108,7 @@ test_that("check_r temporarily extends an unset pak startup timeout", {
     .package = "pak"
   )
 
-  check_r("missing", verbose = FALSE)
+  expect_warning(check_r("missing", verbose = FALSE), "Failed to install")
 
   expect_identical(observed, "30000")
   expect_true(is.na(Sys.getenv("PKG_SUBPROCESS_TIMEOUT", unset = NA_character_)))
@@ -146,7 +146,7 @@ test_that("check_r forwards timeout to the supervised installer", {
     .package = "thisutils"
   )
 
-  check_r("missing", timeout = 2.5, verbose = FALSE)
+  expect_warning(check_r("missing", timeout = 2.5, verbose = FALSE), "Failed to install")
   expect_identical(observed_timeout, 2.5)
 })
 
@@ -328,11 +328,11 @@ test_that("check_r preserves positional verbose calls", {
   )
   expect_identical(quiet_status, stats::setNames(list(FALSE), package))
 
-  expect_warning(
-    verbose_status <- suppressMessages(check_r(
+  expect_message(
+    verbose_status <- check_r(
       package, .libPaths()[1], NA, FALSE, FALSE, Inf, FALSE, NULL, TRUE
-    )),
-    "Failed to install"
+    ),
+    "Package unavailable"
   )
   expect_identical(verbose_status, stats::setNames(list(FALSE), package))
 
