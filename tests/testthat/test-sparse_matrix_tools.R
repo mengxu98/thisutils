@@ -193,3 +193,71 @@ test_that("group summaries preserve columns for all group sizes", {
     )
   }
 })
+
+test_that("sparse group statistics keep code order, zeroes, and overflow", {
+  x <- Matrix::sparseMatrix(
+    i = c(1L, 2L, 3L, 1L, 2L, 1L),
+    j = c(1L, 1L, 1L, 2L, 3L, 4L),
+    x = c(log(2), 0, 1000, log(3), log(4), log(5)),
+    dims = c(4L, 4L),
+    dimnames = list(letters[1:4], LETTERS[1:4])
+  )
+  before <- x@x
+  groups <- c(2L, 1L, 2L, 2L)
+  membership <- Matrix::sparseMatrix(
+    i = seq_along(groups), j = groups, x = 1, dims = c(4L, 3L)
+  )
+  actual <- sparse_group_stats(x, groups, 3L, "expm1")
+  linear <- x
+  linear@x <- expm1(x@x)
+  detected <- x
+  detected@x <- as.numeric(x@x > 0)
+  expect_identical(actual$sum, as.matrix(linear %*% membership))
+  expect_identical(
+    actual$detected, as.matrix(Matrix::drop0(detected) %*% membership)
+  )
+  expect_identical(x@x, before)
+  expect_identical(
+    sparse_group_stats(x, as.numeric(groups), 3)$sum,
+    as.matrix(x %*% membership)
+  )
+  expect_identical(dim(sparse_group_stats(x[, FALSE], integer(), 0L)$sum), c(4L, 0L))
+})
+
+test_that("sparse group statistics reject invalid codes before coercion", {
+  x <- Matrix::sparseMatrix(i = 1L, j = 1L, x = 1)
+  expect_error(sparse_group_stats(x, 1.9, 2), "one integer code")
+  expect_error(sparse_group_stats(x, 1 + 2i, 2), "one integer code")
+  expect_error(sparse_group_stats(x, NA_integer_, 2), "one integer code")
+  expect_error(sparse_group_stats(x, Inf, 2), "one integer code")
+  expect_error(sparse_group_stats(x, 0, 2), "one integer code")
+  expect_error(sparse_group_stats(x, 3, 2), "one integer code")
+  expect_error(sparse_group_stats(x, 1, 1.9), "non-negative integer")
+  expect_error(sparse_group_stats(x, 1, 2 + 1i), "non-negative integer")
+  expect_error(sparse_group_stats(x, 1, 2^31), "non-negative integer")
+  x@x <- -1
+  expect_error(sparse_group_stats(x, 1, 2), "finite, non-negative")
+  x@x <- NaN
+  expect_error(sparse_group_stats(x, 1, 2), "finite, non-negative")
+})
+
+test_that("sparse group statistics do not initialize the random seed", {
+  x <- Matrix::sparseMatrix(i = 1L, j = 1L, x = 1)
+  seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+  if (!is.null(seed)) {
+    rm(".Random.seed", envir = .GlobalEnv)
+  }
+  tryCatch(
+    {
+      sparse_group_stats(x, 1L, 1L)
+      expect_false(exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE))
+    },
+    finally = {
+      if (!is.null(seed)) {
+        assign(".Random.seed", seed, envir = .GlobalEnv)
+      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+        rm(".Random.seed", envir = .GlobalEnv)
+      }
+    }
+  )
+})
