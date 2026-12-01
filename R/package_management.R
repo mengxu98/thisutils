@@ -180,7 +180,6 @@ check_r <- function(
     if (is.finite(timeout) || inherits(install_error, "error")) {
       log_message(
         if (is.finite(timeout)) "Installing packages individually with a timeout." else "Batch installation failed; retrying packages individually.",
-        message_type = "warning",
         verbose = verbose
       )
       for (index in seq_along(packages_to_install)) {
@@ -249,7 +248,12 @@ check_r <- function(
   if (length(failed) > 0) {
     for (pkg_name in failed) {
       err <- error_details[[pkg_name]]
-      if (!is.null(err)) {
+      if (!isTRUE(install)) {
+        log_message(
+          "Package unavailable: {.pkg {pkg_name}}. {.val {err}}",
+          verbose = verbose
+        )
+      } else if (!is.null(err)) {
         log_message(
           "Failed to install: {.pkg {pkg_name}}. Error: {.val {err}}",
           message_type = "warning",
@@ -345,7 +349,6 @@ check_r_try_remotes_fallback <- function(
   if (!requireNamespace("remotes", quietly = TRUE)) {
     log_message(
       "Cannot retry {.pkg {pkg}} because the optional {.pkg remotes} package is not installed; the original installation failure is retained.",
-      message_type = "warning",
       verbose = verbose
     )
     return(error)
@@ -355,7 +358,6 @@ check_r_try_remotes_fallback <- function(
   ref <- if (length(remote_parts) > 1L) remote_parts[[2]] else "HEAD"
   log_message(
     "Retrying {.pkg {pkg}} with remotes because pak could not parse its DESCRIPTION file.",
-    message_type = "warning",
     verbose = verbose
   )
   fallback_error <- tryCatch(
@@ -528,7 +530,7 @@ remove_r <- function(
     } else {
       log_message(
         "{.pkg {pkg}} is not installed, skipping removal",
-        message_type = "warning",
+        message_type = "info",
         verbose = verbose
       )
       status_list[[pkg]] <- TRUE

@@ -31,8 +31,9 @@ log_message(
 messages, and warnings, then re-printing them with \code{log_message()} formatting.
 The evaluated result is returned invisibly unless it is visible by default.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Without \code{expr}, warnings still signal and errors still stop when \code{FALSE}.}
 
 \item{message_type}{Type of message.
 Could be choose one of \code{"info"}, \code{"success"}, \code{"warning"}, \code{"error"}, \code{"running"}, and \code{"ask"}.
