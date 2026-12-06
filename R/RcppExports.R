@@ -81,6 +81,10 @@ sparse_group_stats_impl <- function(x, group, n_groups, use_expm1) {
     .Call(`_thisutils_sparse_group_stats_impl`, x, group, n_groups, use_expm1)
 }
 
+sparse_row_moments_impl <- function(x) {
+    .Call(`_thisutils_sparse_row_moments_impl`, x)
+}
+
 #' @title Split indices.
 #'
 #' @description An optimised version of split for the special case of splitting row indices into groups.
