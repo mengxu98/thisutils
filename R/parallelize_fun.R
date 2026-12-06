@@ -292,7 +292,14 @@ parallelize_fun <- function(
 
       error_msgs <- vapply(
         error_objects,
-        function(e) e$error,
+        function(e) {
+          msg <- e$error
+          if (length(msg) == 0L || is.na(msg[[1L]]) || !nzchar(msg[[1L]])) {
+            "(unknown error)"
+          } else {
+            as.character(msg[[1L]])
+          }
+        },
         character(1)
       )
       error_groups <- split(
@@ -326,9 +333,7 @@ parallelize_fun <- function(
               sprintf(" and %d more", n - max_show)
             )
           }
-          parse_inline_expressions(
-            paste0("{.emph ", msg, "} (", n, "): ", task_str)
-          )
+          parallel_format_error_group(msg, n, task_str)
         },
         character(1)
       )
@@ -351,6 +356,7 @@ parallelize_fun <- function(
         error_message,
         symbol = cli::symbol$cross,
         text_color = "red",
+        timestamp_format = timestamp_format,
         verbose = verbose
       )
     }
@@ -377,6 +383,24 @@ parallelize_fun <- function(
   return(output_list)
 }
 
+parallel_escape_cli_braces <- function(text) {
+  gsub("([{}])", "\\1\\1", text, perl = TRUE)
+}
+
+parallel_format_error_group <- function(msg, n, task_str) {
+  msg <- gsub("\r\n?", "\n", as.character(msg %ss% ""), perl = TRUE)
+  msg_lines <- strsplit(msg, "\n", fixed = TRUE)[[1L]]
+  if (length(msg_lines) == 0L) {
+    msg_lines <- ""
+  }
+  styled_lines <- cli::style_italic(parallel_escape_cli_braces(msg_lines))
+  first_line <- paste0(styled_lines[[1L]], " (", n, "): ", task_str)
+  if (length(styled_lines) == 1L) {
+    return(first_line)
+  }
+  paste(c(first_line, paste0("  ", styled_lines[-1L])), collapse = "\n")
+}
+
 parallel_task_label <- function(input, name = "") {
   if (length(name) == 1L && !is.na(name) && nzchar(name)) {
     label <- name
@@ -396,7 +420,8 @@ parallel_task_label <- function(input, name = "") {
     )
   }
 
-  parse_inline_expressions("{.val {label}}", env = environment())
+  label <- gsub("[\r\n]+", " ", label, perl = TRUE)
+  parallel_escape_cli_braces(cli::format_inline("{.val {label}}"))
 }
 
 parallel_psock_worker_task_template <- function(
