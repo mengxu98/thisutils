@@ -9,6 +9,11 @@
 * **compatibility**:
   * Preserve the position of the `verbose` argument in `check_r()`.
 
+* **fix**:
+  * Escape literal braces and format multiline or empty task errors safely in
+    `parallelize_fun()` verbose error reporting so `cli`/`glue` never masks
+    underlying worker failures with `Expecting '}'`.
+
 # thisutils 0.5.3
 
 * **feat**:

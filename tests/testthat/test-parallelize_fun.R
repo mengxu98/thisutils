@@ -1524,6 +1524,42 @@ test_that("verbose error reporting summarizes structured named inputs", {
   expect_true(all(vapply(result, inherits, logical(1), "parallelize_error")))
 })
 
+test_that("verbose error reporting handles multiline messages, braces, empty errors, and special labels", {
+  messages <- character()
+  tasks <- c("task{1}" = 1L, "task\n2" = 2L, "task3" = 3L, "task4" = 4L)
+
+  result <- withCallingHandlers(
+    parallelize_fun(
+      tasks,
+      function(x) {
+        if (x == 1L) stop("BiocParallel errors\n  1 remote errors, element index: 1")
+        if (x == 2L) stop("unexpected '{' and {stop('must not eval')} in expr")
+        if (x == 3L) stop("Expecting '}'")
+        stop("")
+      },
+      cores = 1,
+      verbose = TRUE,
+      progress = FALSE,
+      timestamp_format = ""
+    ),
+    message = function(m) {
+      messages <<- c(messages, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    },
+    warning = function(w) invokeRestart("muffleWarning")
+  )
+
+  combined <- cli::ansi_strip(paste(messages, collapse = "\n"))
+  expect_match(combined, "BiocParallel errors", fixed = TRUE)
+  expect_match(combined, "1 remote errors, element index: 1", fixed = TRUE)
+  expect_match(combined, "unexpected '{' and {stop('must not eval')} in expr", fixed = TRUE)
+  expect_match(combined, "Expecting '}'", fixed = TRUE)
+  expect_match(combined, "(unknown error)", fixed = TRUE)
+  expect_match(combined, "task{1}", fixed = TRUE)
+  expect_match(combined, "task 2", fixed = TRUE)
+  expect_true(all(vapply(result, inherits, logical(1), "parallelize_error")))
+})
+
 test_that("single-core verbose progress handles list inputs", {
   result <- suppressMessages(
     parallelize_fun(list(1, 2, 3), function(x) x * 2L, verbose = TRUE)
