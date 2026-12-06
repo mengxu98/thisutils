@@ -142,6 +142,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// sparse_row_moments_impl
+SEXP sparse_row_moments_impl(Rcpp::S4 x);
+RcppExport SEXP _thisutils_sparse_row_moments_impl(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::S4 >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(sparse_row_moments_impl(x));
+    return rcpp_result_gen;
+END_RCPP
+}
 // split_indices
 std::vector<std::vector<int>> split_indices(IntegerVector group, int n);
 RcppExport SEXP _thisutils_split_indices(SEXP groupSEXP, SEXP nSEXP) {
@@ -180,6 +190,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_thisutils_matrix_to_table", (DL_FUNC) &_thisutils_matrix_to_table, 5},
     {"_thisutils_sparse_pearson_block_cpp", (DL_FUNC) &_thisutils_sparse_pearson_block_cpp, 10},
     {"_thisutils_sparse_group_stats_impl", (DL_FUNC) &_thisutils_sparse_group_stats_impl, 4},
+    {"_thisutils_sparse_row_moments_impl", (DL_FUNC) &_thisutils_sparse_row_moments_impl, 1},
     {"_thisutils_split_indices", (DL_FUNC) &_thisutils_split_indices, 2},
     {"_thisutils_table_to_matrix", (DL_FUNC) &_thisutils_table_to_matrix, 5},
     {NULL, NULL, 0}
