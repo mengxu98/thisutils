@@ -79,3 +79,25 @@ test_that("fast_row_vars propagates missing and non-finite rows", {
   expect_true(is.nan(dense_result[["infinite"]]))
   expect_equal(sparse_result, dense_result)
 })
+
+test_that("fused sparse moments preserve the original reduction order", {
+  x <- Matrix::sparseMatrix(
+    i = c(1L, 3L, 1L, 2L, 1L, 3L, 2L, 3L),
+    j = c(1L, 1L, 2L, 2L, 3L, 3L, 4L, 4L),
+    x = c(1e18, 0, 1, -1e12, -1e18, 2, 1e12 + 1, -2),
+    dims = c(4L, 4L)
+  )
+  squared <- x
+  squared@x <- x@x * x@x
+  expect_identical(
+    sparse_row_moments_impl(x),
+    list(as.numeric(Matrix::rowSums(x)), as.numeric(Matrix::rowSums(squared)))
+  )
+  x@x[1:4] <- c(Inf, NA_real_, -Inf, NaN)
+  expect_null(sparse_row_moments_impl(x))
+  totals <- as.numeric(Matrix::rowSums(x))
+  squared@x <- x@x * x@x
+  expected <- pmax((as.numeric(Matrix::rowSums(squared)) - totals^2 / ncol(x)) /
+    (ncol(x) - 1L), 0)
+  expect_identical(fast_row_vars(x), expected)
+})
