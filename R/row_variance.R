@@ -39,10 +39,16 @@ fast_row_vars <- function(x, unbiased = TRUE) {
 
   if (inherits(x, "sparseMatrix")) {
     x <- .as_dgC_matrix(x)
-    row_sum <- as.numeric(Matrix::rowSums(x))
-    squared <- x
-    squared@x <- squared@x * squared@x
-    row_sum_squares <- as.numeric(Matrix::rowSums(squared))
+    moments <- sparse_row_moments_impl(x)
+    if (is.null(moments)) {
+      row_sum <- as.numeric(Matrix::rowSums(x))
+      squared <- x
+      squared@x <- squared@x * squared@x
+      row_sum_squares <- as.numeric(Matrix::rowSums(squared))
+    } else {
+      row_sum <- moments[[1L]]
+      row_sum_squares <- moments[[2L]]
+    }
   } else {
     x <- as.matrix(x)
     storage.mode(x) <- "double"
