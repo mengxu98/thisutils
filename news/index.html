@@ -50,6 +50,10 @@
 <strong>compatibility</strong>:
 <ul><li>Preserve the position of the <code>verbose</code> argument in <code><a href="../reference/check_r.html">check_r()</a></code>.</li>
 </ul></li>
+<li>
+<strong>fix</strong>:
+<ul><li>Escape literal braces and format multiline or empty task errors safely in <code><a href="../reference/parallelize_fun.html">parallelize_fun()</a></code> verbose error reporting so <code>cli</code>/<code>glue</code> never masks underlying worker failures with <code>Expecting '}'</code>.</li>
+</ul></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.3" id="thisutils-053">thisutils 0.5.3<a class="anchor" aria-label="anchor" href="#thisutils-053"></a></h2><p class="text-muted">CRAN release: 2026-10-28</p>

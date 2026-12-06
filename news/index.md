@@ -12,6 +12,12 @@
 - **compatibility**:
   - Preserve the position of the `verbose` argument in
     [`check_r()`](https://mengxu98.github.io/thisutils/reference/check_r.md).
+- **fix**:
+  - Escape literal braces and format multiline or empty task errors
+    safely in
+    [`parallelize_fun()`](https://mengxu98.github.io/thisutils/reference/parallelize_fun.md)
+    verbose error reporting so `cli`/`glue` never masks underlying
+    worker failures with `Expecting '}'`.
 
 ## thisutils 0.5.3
 
