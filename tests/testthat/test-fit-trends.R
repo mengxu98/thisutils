@@ -106,7 +106,7 @@ test_that("curve quantiles preserve ties and missing-value behavior", {
 })
 
 test_that("shared Gaussian prediction preserves the reference offset across blocks", {
-  withr::local_seed(74)
+  set.seed(74)
   time <- sort(runif(1003))
   time[2] <- time[1]
   x <- rbind(
