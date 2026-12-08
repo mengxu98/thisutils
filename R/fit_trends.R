@@ -153,20 +153,63 @@ fit_trends <- function(
     if (length(reference_exposure) != 1L || !is.finite(reference_exposure) || reference_exposure <= 0) {
       stop("`reference_exposure` must be positive and finite.", call. = FALSE)
     }
+    reference_profile <- rep(reference_exposure, ncol(x))
+    distinct_times <- length(unique(time))
+    reuse_gaussian <- nrow(x) > 1L && is.numeric(cores) && isTRUE(cores == 1)
+    gaussian_setup <- NULL
+    gaussian_blocks <- NULL
+    predict_from_blocks <- function(mod, blocks, offset) {
+      values <- lapply(blocks, function(X) {
+        list(
+          fit = as.vector(X %*% mod$coefficients) + offset,
+          se.fit = sqrt(pmax(0, rowSums((X %*% mod$Vp) * X)))
+        )
+      })
+      list(
+        fit = unlist(lapply(values, "[[", "fit"), use.names = FALSE),
+        se.fit = unlist(lapply(values, "[[", "se.fit"), use.names = FALSE)
+      )
+    }
     fits <- parallelize_fun(seq_len(nrow(x)), function(i) {
       y <- as.numeric(x[i, ])
       f <- family[i]
       minimum <- suppressWarnings(min(y, na.rm = TRUE))
       if (is.finite(minimum) && minimum < 0 && f %in% c("nb", "poisson", "binomial")) f <- "gaussian"
-      e <- if (use_exposure[i] && f != "gaussian") exposure else rep(reference_exposure, ncol(x))
+      e <- if (use_exposure[i] && f != "gaussian") exposure else reference_profile
       valid <- is.finite(y) & is.finite(e) & e > 0
-      if (sum(valid) < 4L || length(unique(time[valid])) < 3L) stop("Insufficient finite observations.")
+      complete <- all(valid)
+      n_times <- if (complete) distinct_times else length(unique(time[valid]))
+      if (sum(valid) < 4L || n_times < 3L) stop("Insufficient finite observations.")
       s <- mgcv::s
-      mod <- mgcv::gam(y ~ s(t, bs = "cs") + offset(log(e)),
-        family = f,
-        data = data.frame(y = y[valid], t = time[valid], e = e[valid])
-      )
-      pre <- stats::predict(mod, newdata = data.frame(t = time, e = e), type = "link", se.fit = TRUE)
+      formula <- y ~ s(t, bs = "cs") + offset(log(e))
+      data <- data.frame(y = y[valid], t = time[valid], e = e[valid])
+      shared <- reuse_gaussian && f == "gaussian" && complete
+      if (shared && is.null(gaussian_setup)) {
+        template <- mgcv::gam(formula, family = f, data = data, fit = FALSE)
+        gaussian_setup <<- if (identical(template$y, data$y) &&
+          identical(template$mf$y, data$y)) template else FALSE
+      }
+      mod <- if (shared && is.list(gaussian_setup)) {
+        setup <- gaussian_setup
+        setup$y <- setup$mf$y <- data$y
+        mgcv::gam(G = setup)
+      } else {
+        mgcv::gam(formula, family = f, data = data)
+      }
+      if (shared && is.list(gaussian_blocks)) {
+        pre <- predict_from_blocks(mod, gaussian_blocks, log(reference_exposure))
+      } else {
+        pred_data <- data.frame(t = time, e = e)
+        pre <- stats::predict(mod, newdata = pred_data, type = "link", se.fit = TRUE)
+        if (shared && is.null(gaussian_blocks)) {
+          design <- stats::predict(mod, newdata = pred_data, type = "lpmatrix")
+          indices <- split(seq_along(time), (seq_along(time) - 1L) %/% 1000L)
+          blocks <- lapply(indices, function(i) design[i, , drop = FALSE])
+          verified <- predict_from_blocks(mod, blocks, log(reference_exposure))
+          gaussian_blocks <<- if (identical(as.numeric(pre$fit), verified$fit, num.eq = FALSE) &&
+            identical(as.numeric(pre$se.fit), verified$se.fit, num.eq = FALSE)) blocks else FALSE
+        }
+      }
       scale <- reference_exposure / e
       fitted <- mod$family$linkinv(pre$fit) * scale
       res <- summary(mod)
