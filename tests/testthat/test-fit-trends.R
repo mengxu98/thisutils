@@ -104,3 +104,34 @@ test_that("curve quantiles preserve ties and missing-value behavior", {
     expect_error(fit_trends(matrix(value, 2, 20), 1:20, method = "pretsa"), "finite")
   }
 })
+
+test_that("shared Gaussian prediction preserves the reference offset across blocks", {
+  withr::local_seed(74)
+  time <- sort(runif(1003))
+  time[2] <- time[1]
+  x <- rbind(
+    flat = rep(2, length(time)),
+    noisy = sin(5 * time) + rnorm(length(time), sd = 0.15),
+    descending = -3 * time + cos(7 * time),
+    partial = sin(time)
+  )
+  x["partial", 4] <- NA_real_
+  perm <- sample(seq_along(time))
+  x <- x[, perm, drop = FALSE]
+  time <- time[perm]
+  for (reference in c(0.13, 841.5)) {
+    batch <- fit_trends(x, time, reference_exposure = reference, verbose = FALSE)
+    for (feature in rownames(x)) {
+      one <- fit_trends(
+        x[feature, , drop = FALSE], time,
+        reference_exposure = reference, verbose = FALSE
+      )
+      cols <- setdiff(names(one$statistics), "padjust")
+      expect_identical(batch$statistics[feature, cols], one$statistics[, cols])
+      for (key in c("fitted", "lower", "upper")) {
+        expect_identical(batch[[key]][feature, , drop = FALSE], one[[key]])
+      }
+    }
+    expect_identical(batch$time, stats::setNames(time, colnames(batch$fitted)))
+  }
+})
