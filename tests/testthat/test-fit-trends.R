@@ -135,3 +135,36 @@ test_that("shared Gaussian prediction preserves the reference offset across bloc
     expect_identical(batch$time, stats::setNames(time, colnames(batch$fitted)))
   }
 })
+
+test_that("negative binomial trends share designs but fit dispersion per feature", {
+  set.seed(974)
+  time <- sort(runif(1001))
+  time[17] <- time[16]
+  exposure <- 0.17 + 4 * runif(length(time))
+  x <- rbind(
+    varying_low = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 0.6),
+    varying_high = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 23),
+    reference_low = stats::rnbinom(length(time), mu = exp(time) * 5, size = 0.37),
+    reference_high = stats::rnbinom(length(time), mu = exp(time) * 10, size = 42),
+    partial = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 2)
+  )
+  x["partial", 31] <- NA_real_
+  use <- c(TRUE, TRUE, FALSE, FALSE, TRUE)
+  perm <- sample(seq_along(time))
+  x <- x[, perm, drop = FALSE]
+  time <- time[perm]
+  exposure <- exposure[perm]
+  ke <- .Random.seed
+  batch <- fit_trends(x, time, family = "nb", exposure = exposure,
+    use_exposure = use, reference_exposure = 0.37, verbose = FALSE)
+  expect_identical(.Random.seed, ke)
+  for (i in seq_len(nrow(x))) {
+    one <- fit_trends(x[i, , drop = FALSE], time, family = "nb", exposure = exposure,
+      use_exposure = use[i], reference_exposure = 0.37, verbose = FALSE)
+    cols <- setdiff(names(one$statistics), "padjust")
+    expect_identical(batch$statistics[i, cols], one$statistics[, cols])
+    for (key in c("fitted", "lower", "upper")) {
+      expect_identical(batch[[key]][i, , drop = FALSE], one[[key]])
+    }
+  }
+})
