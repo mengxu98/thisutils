@@ -155,13 +155,14 @@ fit_trends <- function(
     }
     reference_profile <- rep(reference_exposure, ncol(x))
     distinct_times <- length(unique(time))
-    reuse_gaussian <- nrow(x) > 1L && is.numeric(cores) && isTRUE(cores == 1)
-    gaussian_setup <- NULL
-    gaussian_blocks <- NULL
-    predict_from_blocks <- function(mod, blocks, offset) {
-      values <- lapply(blocks, function(X) {
+    reuse_design <- nrow(x) > 1L && is.numeric(cores) && isTRUE(cores == 1)
+    shared_setups <- list()
+    shared_blocks <- list()
+    predict_from_blocks <- function(mod, blocks) {
+      values <- lapply(blocks, function(block) {
+        X <- block$X
         list(
-          fit = as.vector(X %*% mod$coefficients) + offset,
+          fit = as.vector(X %*% mod$coefficients) + block$offset,
           se.fit = sqrt(pmax(0, rowSums((X %*% mod$Vp) * X)))
         )
       })
@@ -183,30 +184,40 @@ fit_trends <- function(
       s <- mgcv::s
       formula <- y ~ s(t, bs = "cs") + offset(log(e))
       data <- data.frame(y = y[valid], t = time[valid], e = e[valid])
-      shared <- reuse_gaussian && f == "gaussian" && complete
-      if (shared && is.null(gaussian_setup)) {
-        template <- mgcv::gam(formula, family = f, data = data, fit = FALSE)
-        gaussian_setup <<- if (identical(template$y, data$y) &&
+      shared <- reuse_design && complete && f %in% c("gaussian", "nb")
+      mode <- if (f == "gaussian") f else if (use_exposure[i]) "nb_exposure" else "nb_reference"
+      if (shared && is.null(shared_setups[[mode]])) {
+        template <- if (f == "nb") {
+          tryCatch(mgcv::gam(formula, family = f, data = data, fit = FALSE),
+                   warning = function(w) NULL, error = function(e) NULL)
+        } else {
+          mgcv::gam(formula, family = f, data = data, fit = FALSE)
+        }
+        shared_setups[[mode]] <<- if (!is.null(template) && identical(template$y, data$y) &&
           identical(template$mf$y, data$y)) template else FALSE
       }
-      mod <- if (shared && is.list(gaussian_setup)) {
-        setup <- gaussian_setup
+      mod <- if (shared && is.list(shared_setups[[mode]])) {
+        setup <- shared_setups[[mode]]
         setup$y <- setup$mf$y <- data$y
+        if (f == "nb") setup$family <- mgcv::nb()
         mgcv::gam(G = setup)
       } else {
         mgcv::gam(formula, family = f, data = data)
       }
-      if (shared && is.list(gaussian_blocks)) {
-        pre <- predict_from_blocks(mod, gaussian_blocks, log(reference_exposure))
+      if (shared && is.list(shared_blocks[[mode]])) {
+        pre <- predict_from_blocks(mod, shared_blocks[[mode]])
       } else {
         pred_data <- data.frame(t = time, e = e)
         pre <- stats::predict(mod, newdata = pred_data, type = "link", se.fit = TRUE)
-        if (shared && is.null(gaussian_blocks)) {
+        if (shared && is.null(shared_blocks[[mode]])) {
           design <- stats::predict(mod, newdata = pred_data, type = "lpmatrix")
           indices <- split(seq_along(time), (seq_along(time) - 1L) %/% 1000L)
-          blocks <- lapply(indices, function(i) design[i, , drop = FALSE])
-          verified <- predict_from_blocks(mod, blocks, log(reference_exposure))
-          gaussian_blocks <<- if (identical(as.numeric(pre$fit), verified$fit, num.eq = FALSE) &&
+          blocks <- lapply(indices, function(i) list(
+            X = design[i, , drop = FALSE],
+            offset = if (mode == "nb_exposure") log(e[i]) else log(reference_exposure)
+          ))
+          verified <- predict_from_blocks(mod, blocks)
+          shared_blocks[[mode]] <<- if (identical(as.numeric(pre$fit), verified$fit, num.eq = FALSE) &&
             identical(as.numeric(pre$se.fit), verified$se.fit, num.eq = FALSE)) blocks else FALSE
         }
       }
