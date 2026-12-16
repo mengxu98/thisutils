@@ -68,5 +68,5 @@ parallelize_fun(
 See the [function
 reference](https://mengxu98.github.io/thisutils/reference/index.html)
 for the complete API, and run
-[`vignette("research-package-workflows", package = "thisutils")`](https://mengxu98.github.io/thisutils/articles/research-package-workflows.md)
+[`vignette("research-package-workflows", package = "thisutils")`](https://mengxu98.github.io/thisutils/articles/research-package-workflows.html)
 for a connected example installed with the package.

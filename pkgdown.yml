@@ -1,10 +1,8 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles:
-  reliable-sparse-workflows: reliable-sparse-workflows.html
-  research-package-workflows: research-package-workflows.html
-last_built: 2026-12-09T02:33Z
+articles: {}
+last_built: 2026-12-16T14:45Z
 urls:
   reference: https://mengxu98.github.io/thisutils/reference
   article: https://mengxu98.github.io/thisutils/articles
