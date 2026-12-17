@@ -592,7 +592,7 @@ get_verbose <- function(verbose = NULL) {
 #' })
 local_verbose <- function(verbose) {
   if (!is.logical(verbose) || length(verbose) != 1L || is.na(verbose)) {
-    cli::cli_abort("{.arg verbose} must be a single logical value.")
+    cli::cli_abort("{.arg verbose} must be a single logical value")
   }
 
   old_options <- options(log_message.verbose = verbose)

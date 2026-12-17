@@ -307,7 +307,7 @@ sparse_pearson_cor <- function(
       output_entries <- output_entries + block_entries
       if (output_entries > max_output_entries) {
         log_message(
-          "Pearson correlation output exceeded {.arg max_output_entries} ({.val {max_output_entries}}). Increase {.arg threshold} or the limit.",
+          "Pearson correlation output exceeded {.arg max_output_entries} ({.val {max_output_entries}}); increase {.arg threshold} or the limit",
           message_type = "error"
         )
       }
@@ -370,7 +370,7 @@ dense_rank_cor <- function(
   )
   if (estimated_bytes > max_dense_bytes) {
     log_message(
-      "Estimated dense working memory for {.val {method}} correlation is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}. Use Pearson blocks, reduce the inputs, or raise the limit explicitly.",
+      "Estimated dense working memory for {.val {method}} correlation is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}; use Pearson blocks, reduce the inputs, or raise the limit explicitly",
       message_type = "error"
     )
   }
@@ -395,7 +395,7 @@ dense_rank_cor <- function(
   }
   if (length(corr_mat@x) > max_output_entries) {
     log_message(
-      "Correlation output exceeded {.arg max_output_entries} ({.val {max_output_entries}}). Increase {.arg threshold} or the limit.",
+      "Correlation output exceeded {.arg max_output_entries} ({.val {max_output_entries}}); increase {.arg threshold} or the limit",
       message_type = "error"
     )
   }
@@ -466,7 +466,7 @@ pearson_correlation <- function(
   estimated_bytes <- 3 * 8 * ncol(x) * q
   if (estimated_bytes > max_dense_bytes) {
     log_message(
-      "Estimated dense output and working memory is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}. Use {.fn sparse_cor} or raise the limit explicitly.",
+      "Estimated dense output and working memory is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}; use {.fn sparse_cor} or raise the limit explicitly",
       message_type = "error"
     )
   }
