@@ -207,9 +207,9 @@ check_r <- function(
     if (is.finite(timeout) || inherits(install_error, "error")) {
       log_message(
         if (is.finite(timeout)) {
-          "Installing packages individually with a timeout."
+          "Installing packages individually with a timeout"
         } else {
-          "Batch installation failed; retrying packages individually."
+          "Batch installation failed; retrying packages individually"
         },
         verbose = verbose
       )
@@ -388,7 +388,7 @@ check_r_try_remotes_fallback <- function(
   }
   if (!nzchar(system.file(package = "remotes"))) {
     log_message(
-      "Cannot retry {.pkg {pkg}} because the optional {.pkg remotes} package is not installed; the original installation failure is retained.",
+      "Cannot retry {.pkg {pkg}} because the optional {.pkg remotes} package is not installed; the original installation failure is retained",
       verbose = verbose
     )
     return(error)
@@ -403,7 +403,7 @@ check_r_try_remotes_fallback <- function(
         return(error)
       }
       log_message(
-        "Retrying {.pkg {pkg}} with remotes because pak could not parse its DESCRIPTION file.",
+        "Retrying {.pkg {pkg}} with {.pkg remotes} because {.pkg pak} could not parse its {.file DESCRIPTION} file",
         verbose = verbose
       )
       install_github_fn(

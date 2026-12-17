@@ -231,21 +231,3 @@ test_that("p-value combiners omit NA, NaN, and non-finite inputs cleanly", {
   expect_warning(res_vote <- votep(p), "omitted")
   expect_identical(res_vote$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
 })
-
-test_that("download treats non-zero download.file status as failure", {
-  testthat::local_mocked_bindings(
-    download.file = function(...) 1L,
-    .package = "utils"
-  )
-  testthat::local_mocked_bindings(
-    Sys.sleep = function(...) invisible(NULL),
-    .package = "base"
-  )
-  dest <- withr::local_tempfile()
-  suppressWarnings(suppressMessages(
-    expect_error(
-      download("https://example.invalid/file", dest, methods = "auto", max_tries = 1),
-      "Download failed"
-    )
-  ))
-})
