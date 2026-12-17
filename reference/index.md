@@ -47,11 +47,11 @@
   : Switch matrix to table
 - [`pearson_correlation()`](https://mengxu98.github.io/thisutils/reference/pearson_correlation.md)
   : Correlation and covariance calculation for sparse matrix
-- [`run_dense_topk()`](https://mengxu98.github.io/thisutils/reference/run_dense_topk.md)
+- [`dense_topk()`](https://mengxu98.github.io/thisutils/reference/dense_topk.md)
   : Dense matrix top-k selection
-- [`run_sparse_topk()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk.md)
+- [`sparse_topk()`](https://mengxu98.github.io/thisutils/reference/sparse_topk.md)
   : Sparse matrix top-k selection
-- [`run_sparse_topk_stored()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk_stored.md)
+- [`sparse_topk_stored()`](https://mengxu98.github.io/thisutils/reference/sparse_topk_stored.md)
   : Stored sparse entries top-k selection
 - [`sparse_cor()`](https://mengxu98.github.io/thisutils/reference/sparse_cor.md)
   : Resource-controlled sparse correlation
@@ -62,21 +62,14 @@
 - [`table_to_matrix()`](https://mengxu98.github.io/thisutils/reference/table_to_matrix.md)
   : Switch table to matrix
 
-### Compatibility interfaces
-
-- [`run_sparse_topk_by_column()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk_by_column.md)
-  : Compatibility wrapper for column-wise sparse top-k selection
-- [`run_sparse_stored_topk_by_column()`](https://mengxu98.github.io/thisutils/reference/run_sparse_stored_topk_by_column.md)
-  : Compatibility wrapper for stored column-wise sparse top-k selection
-
 ### Neighborhood and evaluation metrics
 
 - [`classification_metrics_compute()`](https://mengxu98.github.io/thisutils/reference/classification_metrics_compute.md)
   : Compute classification metrics
 - [`compute_lisi()`](https://mengxu98.github.io/thisutils/reference/compute_lisi.md)
   : Compute Local Inverse Simpson's Index (LISI)
-- [`run_biocneighbors_knn()`](https://mengxu98.github.io/thisutils/reference/run_biocneighbors_knn.md)
-  : Find nearest neighbors with BiocNeighbors
+- [`find_knn()`](https://mengxu98.github.io/thisutils/reference/find_knn.md)
+  : Find nearest neighbors
 
 ### Research-package interoperability
 

@@ -5,7 +5,7 @@ Column maxima
 ## Usage
 
 ``` r
-col_maxs(x, na.rm = TRUE)
+col_maxs(x, na_rm = TRUE)
 ```
 
 ## Arguments
@@ -14,7 +14,7 @@ col_maxs(x, na.rm = TRUE)
 
   A dense or sparse matrix.
 
-- na.rm:
+- na_rm:
 
   Whether to ignore \`NA\` values.
 

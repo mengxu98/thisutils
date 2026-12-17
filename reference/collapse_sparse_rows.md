@@ -5,12 +5,12 @@ Collapse sparse matrix rows by group
 ## Usage
 
 ``` r
-collapse_sparse_rows(matrix, group)
+collapse_sparse_rows(x, group)
 ```
 
 ## Arguments
 
-- matrix:
+- x:
 
   A sparse matrix.
 

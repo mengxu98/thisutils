@@ -15,8 +15,7 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -54,14 +53,25 @@
 
 
 <dl><dt id="arg-font">font<a class="anchor" aria-label="anchor" href="#arg-font"></a></dt>
-<dd><p>Path or name of the font to load</p></dd>
+<dd><p>Path or name of the font to load.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A `figlet_font` object for use with [figlet]</p>
+    <p>A <code>figlet_font</code> object for use with <code><a href="figlet.html">figlet()</a></code>.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">figlet_font</span><span class="op">(</span><span class="st">"Slant"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;figlet_font object: Slant&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    _____ __             __</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   / ___// /____ _____  / /_</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   .__ ./ // __ `/ __ ./ __/</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ___/ / // /_/ / / / / /_</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> /____/_/ .__,_/_/ /_/.__/</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

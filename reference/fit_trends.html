@@ -15,8 +15,7 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -59,7 +58,8 @@
 <span>  padjust_method <span class="op">=</span> <span class="st">"fdr"</span>,</span>
 <span>  return_fitted <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cores <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  max_dense_bytes <span class="op">=</span> <span class="cn">Inf</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -121,6 +121,11 @@ scale for predictions. Defaults to the median positive finite exposure.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Report fitting failures and progress.</p></dd>
 
+
+<dt id="arg-max-dense-bytes">max_dense_bytes<a class="anchor" aria-label="anchor" href="#arg-max-dense-bytes"></a></dt>
+<dd><p>Maximum estimated bytes allowed for coercing <code>x</code> to a
+dense matrix. Defaults to <code>Inf</code>; supply a finite value to enable the guard.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -130,12 +135,6 @@ counts above each feature's minimum, fit scores, peak/valley times,
 P-values and adjusted P-values. Failed GAM fits return NA.
 GAM bounds use +/- 2 standard errors on the link scale;
 PreTSA bounds equal fitted values, not confidence intervals.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Inputs are not transformed. PreTSA requires finite values;
-GAM omits unusable observations. Peak/valley times summarize the
-upper/lower 1% of fitted values, including ties for PreTSA.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

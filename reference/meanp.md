@@ -14,6 +14,21 @@ meanp(p)
 
   A vector of P-values.
 
+## Value
+
+A list with z-statistic `z`, combined P-value `p`, and valid input
+P-values `validp`.
+
+## References
+
+Edgington, E. S. (1972). A normal curve method for combining probability
+values from independent experiments. *Journal of Psychology*, 82(1),
+85-89.
+[doi:10.1080/00223980.1972.9916970](https://doi.org/10.1080/00223980.1972.9916970)
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+<https://CRAN.R-project.org/package=metap>
+
 ## Examples
 
 ``` r

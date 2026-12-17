@@ -28,11 +28,16 @@ fast_aggregate(x, groupings = NULL, form = NULL, fun = "sum", ...)
 
 - ...:
 
-  Unused.
+  Additional parameters to other functions.
 
 ## Value
 
 A sparse matrix with groups in rows.
+
+## References
+
+Adapted from the \`Matrix.utils\` sparse aggregation design:
+<https://github.com/cvarrichio/Matrix.utils>
 
 ## Examples
 

@@ -32,7 +32,9 @@ add_pkg_file(
 
 - verbose:
 
-  Whether to print the message. Default is `TRUE`.
+  Whether to print formatted output. If `NULL`, uses
+  `options(log_message.verbose)` or `TRUE` when that option is unset.
+  Warnings still signal and errors still stop when `FALSE`.
 
 ## Value
 

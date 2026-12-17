@@ -11,3 +11,10 @@ is_linux()
 ## Value
 
 A logical value.
+
+## Examples
+
+``` r
+is_linux()
+#> [1] TRUE
+```

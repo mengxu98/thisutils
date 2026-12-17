@@ -5,16 +5,12 @@ Process matrix
 ## Usage
 
 ``` r
-matrix_process(
-  matrix,
-  method = c("raw", "zscore", "fc", "log2fc", "log1p"),
-  ...
-)
+matrix_process(x, method = c("raw", "zscore", "fc", "log2fc", "log1p"), ...)
 ```
 
 ## Arguments
 
-- matrix:
+- x:
 
   A matrix.
 
@@ -24,7 +20,7 @@ matrix_process(
 
 - ...:
 
-  Other arguments passed to the method.
+  Additional parameters to other functions.
 
 ## Value
 

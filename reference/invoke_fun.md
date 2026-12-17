@@ -20,7 +20,7 @@ invoke_fun(.fn, .args = list(), ..., .env = rlang::caller_env())
 
 - ...:
 
-  Other arguments passed to the function.
+  Additional parameters to other functions.
 
 - .env:
 
@@ -28,6 +28,10 @@ invoke_fun(.fn, .args = list(), ..., .env = rlang::caller_env())
   the temporary argument environment for calls with arguments. Captured
   expressions and caller-frame side effects use that temporary
   environment.
+
+## Value
+
+The result of evaluating `.fn` with `.args` and `...`.
 
 ## Examples
 

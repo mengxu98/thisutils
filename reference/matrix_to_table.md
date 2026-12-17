@@ -6,7 +6,7 @@ Switch matrix to table
 
 ``` r
 matrix_to_table(
-  matrix,
+  x,
   row_names = NULL,
   col_names = NULL,
   threshold = 0,
@@ -16,7 +16,7 @@ matrix_to_table(
 
 ## Arguments
 
-- matrix:
+- x:
 
   A matrix.
 

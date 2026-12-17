@@ -27,6 +27,10 @@ unnest_fun(data, cols, keep_empty = FALSE)
   `keep_empty = TRUE` to replace size-0 elements with a single row of
   missing values.
 
+## Value
+
+A data frame with the selected list-columns expanded.
+
 ## Examples
 
 ``` r

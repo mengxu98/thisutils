@@ -11,3 +11,10 @@ is_windows()
 ## Value
 
 A logical value.
+
+## Examples
+
+``` r
+is_windows()
+#> [1] FALSE
+```

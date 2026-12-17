@@ -11,3 +11,10 @@ is_apple_silicon()
 ## Value
 
 A logical value.
+
+## Examples
+
+``` r
+is_apple_silicon()
+#> [1] FALSE
+```

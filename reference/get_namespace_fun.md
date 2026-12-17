@@ -20,4 +20,12 @@ get_namespace_fun(pkg, fun)
 
 ## Value
 
-Function.
+Function object, or `NULL` if not found in the namespace.
+
+## Examples
+
+``` r
+fn <- get_namespace_fun("base", "mean")
+fn(1:5)
+#> [1] 3
+```

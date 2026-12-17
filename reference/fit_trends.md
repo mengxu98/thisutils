@@ -18,7 +18,8 @@ fit_trends(
   padjust_method = "fdr",
   return_fitted = TRUE,
   cores = 1,
-  verbose = TRUE
+  verbose = TRUE,
+  max_dense_bytes = Inf
 )
 ```
 
@@ -80,6 +81,11 @@ fit_trends(
 
   Report fitting failures and progress.
 
+- max_dense_bytes:
+
+  Maximum estimated bytes allowed for coercing `x` to a dense matrix.
+  Defaults to `Inf`; supply a finite value to enable the guard.
+
 ## Value
 
 A list with `statistics`, `time`, and optional `fitted`, `lower`, and
@@ -88,12 +94,6 @@ counts above each feature's minimum, fit scores, peak/valley times,
 P-values and adjusted P-values. Failed GAM fits return NA. GAM bounds
 use +/- 2 standard errors on the link scale; PreTSA bounds equal fitted
 values, not confidence intervals.
-
-## Details
-
-Inputs are not transformed. PreTSA requires finite values; GAM omits
-unusable observations. Peak/valley times summarize the upper/lower 1% of
-fitted values, including ties for PreTSA.
 
 ## References
 

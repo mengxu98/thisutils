@@ -18,6 +18,19 @@ votep(p, alpha = 0.5)
 
   The significance level.
 
+## Value
+
+A list with combined P-value `p`, positive vote count `pos`, negative
+vote count `neg`, `alpha`, and valid input P-values `validp`.
+
+## References
+
+Becker, B. J. (1994). Combining significance levels. In *The Handbook of
+Research Synthesis* (pp. 215-230). Russell Sage Foundation.
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+<https://CRAN.R-project.org/package=metap>
+
 ## Examples
 
 ``` r
@@ -39,7 +52,7 @@ votep(p)
 #> [1] 0.01 0.02 0.03 0.04 0.05
 #> 
 votep(p, alpha = 0.01)
-#> ! [2026-12-16 14:46:14] All P-values are within specified limits of alpha
+#> ! [2026-12-17 03:40:10] All P-values are within specified limits of alpha
 #> Warning: All P-values are within specified limits of alpha
 #> $p
 #> [1] 1

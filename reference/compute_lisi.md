@@ -1,8 +1,8 @@
 # Compute Local Inverse Simpson's Index (LISI)
 
-Compute per-cell Local Inverse Simpson's Index (LISI) scores for one or
-more categorical variables. This is a clean-room reimplementation of the
-`immunogenomics/LISI`.
+Compute per-observation Local Inverse Simpson's Index (LISI) scores for
+one or more categorical variables. This is a clean-room reimplementation
+of the `immunogenomics/LISI`.
 
 ## Usage
 
@@ -15,7 +15,7 @@ compute_lisi(
   tol = 1e-05,
   max_iter = 50,
   knn_algorithm = c("auto", "brute_force", "clustered"),
-  n_threads = NULL,
+  cores = NULL,
   max_dense_bytes = Inf
 )
 ```
@@ -24,12 +24,12 @@ compute_lisi(
 
 - X:
 
-  A matrix-like object with cells in rows and embedding/features in
-  columns.
+  A matrix-like object with observations in rows and embedding/features
+  in columns.
 
 - meta_data:
 
-  A data frame with one row per cell.
+  A data frame with one row per observation.
 
 - label_colnames:
 
@@ -56,11 +56,11 @@ compute_lisi(
   brute force. `"brute_force"` and `"clustered"` force either exact
   strategy.
 
-- n_threads:
+- cores:
 
-  Number of C++ worker threads. `NULL` (the default) preserves the
-  earlier automatic hardware-thread selection. Supply a positive integer
-  to control CPU use explicitly.
+  Number of C++ worker threads, normalized with
+  [`detect_cores()`](https://mengxu98.github.io/thisutils/reference/detect_cores.md).
+  `NULL` (the default) uses all detected cores.
 
 - max_dense_bytes:
 
@@ -70,7 +70,7 @@ compute_lisi(
 
 ## Value
 
-A data frame with one row per cell and one column per label.
+A data frame with one row per observation and one column per label.
 
 ## Details
 
@@ -82,7 +82,7 @@ dense matrix before neighbor search; this conversion is included in the
 
 Korsunsky I, Millard N, Fan J, et al. Fast, sensitive and accurate
 integration of single-cell data with Harmony. *Nature Methods* (2019).
-<https://www.nature.com/articles/s41592-019-0619-0>
+[doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0)
 
 LISI reference implementation: <https://github.com/immunogenomics/LISI>
 

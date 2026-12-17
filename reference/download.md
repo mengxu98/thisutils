@@ -10,8 +10,8 @@ download(
   destfile,
   methods = c("auto", "wget", "libcurl", "curl", "wininet", "internal"),
   quiet = FALSE,
-  ...,
-  max_tries = 2
+  max_tries = 2,
+  ...
 )
 ```
 
@@ -39,11 +39,14 @@ download(
 
   If `TRUE`, suppress status messages (if any), and the progress bar.
 
-- ...:
-
-  Other arguments passed to
-  [utils::download.file](https://rdrr.io/r/utils/download.file.html).
-
 - max_tries:
 
   Number of tries for each download method. Default is `2`.
+
+- ...:
+
+  Additional parameters to other functions.
+
+## Value
+
+`NULL`, invisibly, when the download succeeds.

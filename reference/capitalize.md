@@ -18,6 +18,11 @@ capitalize(x, force_tolower = FALSE)
 
   Whether to force the remaining letters to be lowercase.
 
+## Value
+
+A character vector with capitalized entries, or \`NULL\` if \`x\` is
+\`NULL\`.
+
 ## Examples
 
 ``` r

@@ -116,23 +116,15 @@ CRAN release: 2026-08-21
 - **compatibility**:
   - Preserve the historical `matrix_to_table(keep_zero = TRUE)` default.
     Compact table output remains an explicit choice.
-  - [`run_sparse_topk_by_column()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk_by_column.md)
-    still ranks stored entries and fills missing ranks with `NA` indices
-    and zero values.
-    [`run_sparse_topk_stored()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk_stored.md)
-    fills both indices and values with `NA`.
-    [`run_sparse_topk()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk.md)
-    includes implicit zeros by default.
+  - `run_sparse_topk_by_column()` still ranks stored entries and fills
+    missing ranks with `NA` indices and zero values.
+    `run_sparse_topk_stored()` fills both indices and values with `NA`.
+    `run_sparse_topk()` includes implicit zeros by default.
 - **feat**:
-  - Add
-    [`run_dense_topk()`](https://mengxu98.github.io/thisutils/reference/run_dense_topk.md)
-    with an explicit `by = "col"` or `by = "row"` direction and a
-    decreasing top-k default.
-  - Add
-    [`run_sparse_topk()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk.md)
-    and
-    [`run_sparse_topk_stored()`](https://mengxu98.github.io/thisutils/reference/run_sparse_topk_stored.md)
-    with an explicit `by = "col"` or `by = "row"` direction. The earlier
+  - Add `run_dense_topk()` with an explicit `by = "col"` or `by = "row"`
+    direction and a decreasing top-k default.
+  - Add `run_sparse_topk()` and `run_sparse_topk_stored()` with an
+    explicit `by = "col"` or `by = "row"` direction. The earlier
     column-wise names remain available as compatibility wrappers.
   - Allow `parallelize_fun(verbose = TRUE, progress = FALSE)` to retain
     standardized

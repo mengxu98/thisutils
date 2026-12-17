@@ -49,8 +49,8 @@ x <- Matrix(
 )
 
 # Implicit zeros for ordinary matrices; stored entries only for graphs
-run_sparse_topk(x, k = 2, by = "col")
-run_sparse_topk_stored(x, k = 2, by = "col")
+sparse_topk(x, k = 2, by = "col")
+sparse_topk_stored(x, k = 2, by = "col")
 
 # Blockwise correlation with a bounded dense working block
 sparse_cor(simulate_sparse_matrix(200, 50), threshold = 0.2, block_size = 64)
@@ -67,6 +67,4 @@ parallelize_fun(
 
 See the [function
 reference](https://mengxu98.github.io/thisutils/reference/index.html)
-for the complete API, and run
-[`vignette("research-package-workflows", package = "thisutils")`](https://mengxu98.github.io/thisutils/articles/research-package-workflows.html)
-for a connected example installed with the package.
+for the complete API.

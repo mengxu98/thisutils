@@ -18,6 +18,10 @@ max_depth(x, depth = 0)
 
   The depth of the list.
 
+## Value
+
+A single numeric value giving the maximum nesting depth.
+
 ## Examples
 
 ``` r

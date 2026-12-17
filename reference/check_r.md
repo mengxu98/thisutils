@@ -70,7 +70,9 @@ check_r(
 
 - verbose:
 
-  Whether to print the message. Default is `TRUE`.
+  Whether to print formatted output. If `NULL`, uses
+  `options(log_message.verbose)` or `TRUE` when that option is unset.
+  Warnings still signal and errors still stop when `FALSE`.
 
 - strict:
 
@@ -80,7 +82,7 @@ check_r(
 
 ## Value
 
-Package installation status.
+Named list of logical values indicating package availability.
 
 ## Details
 

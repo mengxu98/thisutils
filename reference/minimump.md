@@ -5,7 +5,7 @@ Minimum P-value
 ## Usage
 
 ``` r
-minimump(p, alpha = 0.05, log.p = FALSE)
+minimump(p, alpha = 0.05, log_p = FALSE)
 ```
 
 ## Arguments
@@ -18,9 +18,22 @@ minimump(p, alpha = 0.05, log.p = FALSE)
 
   The significance level.
 
-- log.p:
+- log_p:
 
   Whether to return the log of the P-value.
+
+## Value
+
+A list with combined P-value `p`, minimum valid P-value `pr`, `r`,
+critical threshold `critp`, `alpha`, and valid input P-values `validp`.
+
+## References
+
+Tippett, L. H. C. (1931). *The Methods of Statistics*. Williams &
+Norgate, London.
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+<https://CRAN.R-project.org/package=metap>
 
 ## Examples
 
@@ -64,7 +77,7 @@ minimump(p, alpha = 0.01)
 #> $validp
 #> [1] 0.01 0.02 0.03 0.04 0.05
 #> 
-minimump(p, log.p = TRUE)
+minimump(p, log_p = TRUE)
 #> $p
 #> [1] -3.015732
 #> 

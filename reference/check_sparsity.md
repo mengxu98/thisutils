@@ -17,3 +17,10 @@ check_sparsity(x)
 ## Value
 
 Sparsity of matrix.
+
+## Examples
+
+``` r
+check_sparsity(matrix(c(0, 0, 1, 0), nrow = 2))
+#> [1] 0.75
+```

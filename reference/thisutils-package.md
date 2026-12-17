@@ -19,4 +19,4 @@ Useful links:
 
 ## Author
 
-Xu Meng (Maintainer), <mengxu98@qq.com>
+Meng Xu (Maintainer), <mengxu98@qq.com>

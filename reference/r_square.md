@@ -25,8 +25,8 @@ The \\R^2\\ value.
 ## Examples
 
 ``` r
-y <- rnorm(100)
-y_pred <- y + rnorm(100, sd = 0.5)
+y <- stats::rnorm(100)
+y_pred <- y + stats::rnorm(100, sd = 0.5)
 r_square(y, y_pred)
-#> [1] 0.7681726
+#> [1] 0.7262081
 ```

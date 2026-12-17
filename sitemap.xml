@@ -17,6 +17,7 @@
 <url><loc>https://mengxu98.github.io/thisutils/reference/col_maxs.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/collapse_sparse_rows.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/compute_lisi.html</loc></url>
+<url><loc>https://mengxu98.github.io/thisutils/reference/dense_topk.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/detect_cores.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/download.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/fast_aggregate.html</loc></url>
@@ -24,6 +25,7 @@
 <url><loc>https://mengxu98.github.io/thisutils/reference/figlet.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/figlet_font.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/filter_nonzero_variance_features.html</loc></url>
+<url><loc>https://mengxu98.github.io/thisutils/reference/find_knn.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/fit_trends.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/get_namespace_fun.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/get_verbose.html</loc></url>
@@ -53,15 +55,11 @@
 <url><loc>https://mengxu98.github.io/thisutils/reference/remove_r.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/remove_space.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/row_maxs.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_biocneighbors_knn.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_dense_topk.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_sparse_stored_topk_by_column.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_sparse_topk.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_sparse_topk_by_column.html</loc></url>
-<url><loc>https://mengxu98.github.io/thisutils/reference/run_sparse_topk_stored.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/simulate_sparse_matrix.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/sparse_cor.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/sparse_group_stats.html</loc></url>
+<url><loc>https://mengxu98.github.io/thisutils/reference/sparse_topk.html</loc></url>
+<url><loc>https://mengxu98.github.io/thisutils/reference/sparse_topk_stored.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/split_indices.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/sum_columns_by_group.html</loc></url>
 <url><loc>https://mengxu98.github.io/thisutils/reference/sump.html</loc></url>
