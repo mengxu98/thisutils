@@ -2,7 +2,7 @@ Type: Package
 Package: thisutils
 Title: Reliable Utilities for Reusable Research Workflows
 Version: 0.5.4
-Date: 2026-10-28
+Date: 2026-12-16
 Authors@R:
     c(
     person(given = "Meng", family = "Xu", email = "mengxu98@qq.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0002-8300-1054")),
@@ -24,29 +24,27 @@ Depends:
 Imports:
     callr (>= 3.5.0),
     cli,
-    methods,
     Matrix,
+    methods,
     mgcv,
     pak,
     parallel,
     ps,
     Rcpp,
     rlang,
-    stats,
     splines,
+    stats,
+    tools,
     utils
 Suggests:
     BiocNeighbors,
-    knitr,
     remotes,
-    rmarkdown,
     testthat (>= 3.1.7)
 LinkingTo:
     cli,
     Rcpp
 Config/Needs/website: mengxu98/thistemplate
 Config/testthat/edition: 3
-VignetteBuilder: knitr
 Encoding: UTF-8
 Language: en-US
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

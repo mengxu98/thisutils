@@ -18,12 +18,7 @@
 #' @examples
 #' fast_row_vars(matrix(c(1, 2, 3, 4), nrow = 2))
 fast_row_vars <- function(x, unbiased = TRUE) {
-  if (!is.logical(unbiased) || length(unbiased) != 1L || is.na(unbiased)) {
-    log_message(
-      "{.arg unbiased} must be a single non-missing logical value",
-      message_type = "error"
-    )
-  }
+  validate_logical_scalar(unbiased, "unbiased")
 
   n <- ncol(x)
   if (is.null(n) || n == 0L || (n == 1L && isTRUE(unbiased))) {
@@ -38,7 +33,7 @@ fast_row_vars <- function(x, unbiased = TRUE) {
   }
 
   if (inherits(x, "sparseMatrix")) {
-    x <- .as_dgC_matrix(x)
+    x <- as_dgc_matrix(x)
     moments <- sparse_row_moments_impl(x)
     if (is.null(moments)) {
       row_sum <- as.numeric(Matrix::rowSums(x))
@@ -59,9 +54,9 @@ fast_row_vars <- function(x, unbiased = TRUE) {
   correction <- row_sum * row_sum / n
   centered_sum_squares <- row_sum_squares - correction
   cancellation_risk <- which(
-    is.finite(row_sum_squares) & row_sum_squares > 0 &
-      centered_sum_squares <=
-        sqrt(.Machine$double.eps) * row_sum_squares
+    is.finite(row_sum_squares) &
+      row_sum_squares > 0 &
+      centered_sum_squares <= sqrt(.Machine$double.eps) * row_sum_squares
   )
 
   denominator <- if (isTRUE(unbiased)) n - 1L else n
@@ -75,13 +70,10 @@ fast_row_vars <- function(x, unbiased = TRUE) {
         nbins = nrow(stable_input)
       )
       centered <- stable_input
-      centered@x <- (
-        centered@x - row_mean[centered@i + 1L]
-      )^2
-      (
-        as.numeric(Matrix::rowSums(centered)) +
-          (n - stored_per_row) * row_mean^2
-      ) / denominator
+      centered@x <- (centered@x - row_mean[centered@i + 1L])^2
+      (as.numeric(Matrix::rowSums(centered)) +
+        (n - stored_per_row) * row_mean^2) /
+        denominator
     } else {
       row_mean <- rowMeans(stable_input)
       centered <- sweep(stable_input, 1L, row_mean, FUN = "-")

@@ -8,13 +8,15 @@ using namespace Rcpp;
 //' @title Switch matrix to table
 //'
 //' @md
-//' @param matrix A matrix.
+//' @param x A matrix.
 //' @param row_names Character vector of row names to filter by.
 //' @param col_names Character vector of column names to filter by.
 //' @param threshold The threshold for filtering values based on absolute values.
 //' Defaults to `0`.
 //' @param keep_zero Whether to keep zero values in the table. Defaults to `true`
 //'   for backward compatibility.
+//'
+//' @return A table with three columns: `row`, `col`, and `value`.
 //'
 //' @details
 //' With `keep_zero = FALSE`, sparse input is traversed through its stored entries
@@ -25,9 +27,8 @@ using namespace Rcpp;
 //' is absent from the table and cannot be reconstructed by [table_to_matrix()]
 //' without separate dimension metadata.
 //'
-//' @return A table with three columns: `row`, `col`, and `value`.
-//' @export
 //' @seealso [table_to_matrix]
+//' @export
 //'
 //' @examples
 //' test_matrix <- simulate_sparse_matrix(10, 10)
@@ -50,7 +51,7 @@ using namespace Rcpp;
 //'   col_names = c("c1", "c2")
 //' )
 // [[Rcpp::export]]
-DataFrame matrix_to_table(SEXP matrix,
+DataFrame matrix_to_table(SEXP x,
                           SEXP row_names = R_NilValue,
                           SEXP col_names = R_NilValue,
                           double threshold = 0.0,
@@ -86,12 +87,12 @@ DataFrame matrix_to_table(SEXP matrix,
   std::vector<std::string> out_cols;
   std::vector<double> out_vals;
 
-  if (Rf_isMatrix(matrix))
+  if (Rf_isMatrix(x))
   {
-    NumericMatrix dense_matrix = as<NumericMatrix>(matrix);
+    NumericMatrix dense_matrix = as<NumericMatrix>(x);
     nrow = dense_matrix.nrow();
     ncol = dense_matrix.ncol();
-    SEXP dimnames = Rf_getAttrib(matrix, R_DimNamesSymbol);
+    SEXP dimnames = Rf_getAttrib(x, R_DimNamesSymbol);
     if (dimnames != R_NilValue && TYPEOF(dimnames) == VECSXP && Rf_length(dimnames) == 2)
     {
       SEXP rnames_sexp = VECTOR_ELT(dimnames, 0);
@@ -152,9 +153,9 @@ DataFrame matrix_to_table(SEXP matrix,
       }
     }
   }
-  else if (Rf_inherits(matrix, "dgCMatrix"))
+  else if (Rf_inherits(x, "dgCMatrix"))
   {
-    S4 spmat(matrix);
+    S4 spmat(x);
     IntegerVector Dim = spmat.slot("Dim");
     nrow = Dim[0];
     ncol = Dim[1];

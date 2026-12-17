@@ -40,7 +40,7 @@ as_matrix <- function(
   )
 }
 
-.as_dgC_matrix <- function(x) {
+as_dgc_matrix <- function(x) {
   if (!inherits(x, "sparseMatrix")) {
     x <- Matrix::Matrix(x, sparse = TRUE)
   }

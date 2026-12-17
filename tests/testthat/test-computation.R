@@ -17,6 +17,16 @@ test_that("simulate_sparse_matrix with decimal", {
   expect_true(all(nonzero == round(nonzero, 2)))
 })
 
+test_that("simulate_sparse_matrix preserves caller random state", {
+  set.seed(123)
+  expected_next <- stats::runif(3)
+
+  set.seed(123)
+  invisible(simulate_sparse_matrix(10, 10, seed = 999))
+  actual_next <- stats::runif(3)
+  expect_identical(actual_next, expected_next)
+})
+
 test_that("check_sparsity works for dense matrix", {
   m <- matrix(0, 10, 10)
   m[1, 1] <- 1

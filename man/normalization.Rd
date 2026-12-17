@@ -15,7 +15,7 @@ normalization(x, method = "max_min", na_rm = TRUE, ...)
 and if setting \code{TRUE}, using \code{0} instead.
 Default is \code{TRUE}.}
 
-\item{...}{Parameters for other methods.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 Normalized numeric vector.

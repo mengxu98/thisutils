@@ -4,14 +4,18 @@
 \alias{minimump}
 \title{Minimum P-value}
 \usage{
-minimump(p, alpha = 0.05, log.p = FALSE)
+minimump(p, alpha = 0.05, log_p = FALSE)
 }
 \arguments{
 \item{p}{A vector of P-values.}
 
 \item{alpha}{The significance level.}
 
-\item{log.p}{Whether to return the log of the P-value.}
+\item{log_p}{Whether to return the log of the P-value.}
+}
+\value{
+A list with combined P-value \code{p}, minimum valid P-value \code{pr}, \code{r},
+critical threshold \code{critp}, \code{alpha}, and valid input P-values \code{validp}.
 }
 \description{
 Minimum P-value
@@ -20,5 +24,11 @@ Minimum P-value
 p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 minimump(p)
 minimump(p, alpha = 0.01)
-minimump(p, log.p = TRUE)
+minimump(p, log_p = TRUE)
+}
+\references{
+Tippett, L. H. C. (1931). \emph{The Methods of Statistics}. Williams & Norgate, London.
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+\url{https://CRAN.R-project.org/package=metap}
 }

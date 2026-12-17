@@ -11,6 +11,9 @@ max_depth(x, depth = 0)
 
 \item{depth}{The depth of the list.}
 }
+\value{
+A single numeric value giving the maximum nesting depth.
+}
 \description{
 Maximum depth of a list
 }

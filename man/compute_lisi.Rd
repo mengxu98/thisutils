@@ -12,14 +12,14 @@ compute_lisi(
   tol = 1e-05,
   max_iter = 50,
   knn_algorithm = c("auto", "brute_force", "clustered"),
-  n_threads = NULL,
+  cores = NULL,
   max_dense_bytes = Inf
 )
 }
 \arguments{
-\item{X}{A matrix-like object with cells in rows and embedding/features in columns.}
+\item{X}{A matrix-like object with observations in rows and embedding/features in columns.}
 
-\item{meta_data}{A data frame with one row per cell.}
+\item{meta_data}{A data frame with one row per observation.}
 
 \item{label_colnames}{Character vector of column names in \code{meta_data} to evaluate.}
 
@@ -37,19 +37,18 @@ the requested neighborhood is less than one quarter of the data; otherwise
 it uses brute force. \code{"brute_force"} and \code{"clustered"} force either exact
 strategy.}
 
-\item{n_threads}{Number of C++ worker threads. \code{NULL} (the default) preserves
-the earlier automatic hardware-thread selection. Supply a positive integer
-to control CPU use explicitly.}
+\item{cores}{Number of C++ worker threads, normalized with \code{\link[=detect_cores]{detect_cores()}}.
+\code{NULL} (the default) uses all detected cores.}
 
 \item{max_dense_bytes}{Maximum estimated bytes allowed for the dense input
 and its C++ row-major copy. The default, \code{Inf}, preserves earlier behavior;
 supply a finite value to enable the guard.}
 }
 \value{
-A data frame with one row per cell and one column per label.
+A data frame with one row per observation and one column per label.
 }
 \description{
-Compute per-cell Local Inverse Simpson's Index (LISI) scores for one or more categorical variables.
+Compute per-observation Local Inverse Simpson's Index (LISI) scores for one or more categorical variables.
 This is a clean-room reimplementation of the \code{immunogenomics/LISI}.
 }
 \details{
@@ -79,7 +78,7 @@ boxplot(res)
 \references{
 Korsunsky I, Millard N, Fan J, et al. Fast, sensitive and accurate
 integration of single-cell data with Harmony. \emph{Nature Methods} (2019).
-\url{https://www.nature.com/articles/s41592-019-0619-0}
+\doi{10.1038/s41592-019-0619-0}
 
 LISI reference implementation:
 \url{https://github.com/immunogenomics/LISI}

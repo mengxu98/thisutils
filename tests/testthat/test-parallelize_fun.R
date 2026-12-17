@@ -82,22 +82,28 @@ test_that("parallelize_fun preserves historical positional arguments", {
 })
 
 test_that("parallelize_fun handles errors with clean_result = FALSE", {
-  result <- suppressMessages(
-    parallelize_fun(1:3, function(x) {
-      if (x == 2) stop("fail")
-      x
-    }, verbose = FALSE, throw_error = FALSE)
+  expect_warning(
+    result <- suppressMessages(
+      parallelize_fun(1:3, function(x) {
+        if (x == 2) stop("fail")
+        x
+      }, verbose = FALSE, throw_error = FALSE)
+    ),
+    "Found 1 failed result"
   )
   expect_equal(length(result), 3)
   expect_true(inherits(result[[2]], "parallelize_error"))
 })
 
 test_that("parallelize_fun handles errors with clean_result = TRUE", {
-  result <- suppressMessages(
-    parallelize_fun(1:3, function(x) {
-      if (x == 2) stop("fail")
-      x
-    }, clean_result = TRUE, verbose = FALSE, throw_error = FALSE)
+  expect_warning(
+    result <- suppressMessages(
+      parallelize_fun(1:3, function(x) {
+        if (x == 2) stop("fail")
+        x
+      }, clean_result = TRUE, verbose = FALSE, throw_error = FALSE)
+    ),
+    "Found 1 failed result"
   )
   expect_equal(length(result), 2)
 })
@@ -480,26 +486,32 @@ test_that("seeded results remain stable when some inputs fail", {
     value
   }
 
-  sequential <- suppressMessages(
-    parallelize_fun(
-      1:500,
-      worker,
-      cores = 1,
-      seed = 20260731,
-      throw_error = FALSE,
-      verbose = FALSE
-    )
+  expect_warning(
+    sequential <- suppressMessages(
+      parallelize_fun(
+        1:500,
+        worker,
+        cores = 1,
+        seed = 20260731,
+        throw_error = FALSE,
+        verbose = FALSE
+      )
+    ),
+    "Found 45 failed results"
   )
-  psock <- suppressMessages(
-    parallelize_fun(
-      1:500,
-      worker,
-      cores = 4,
-      backend = "psock",
-      seed = 20260731,
-      throw_error = FALSE,
-      verbose = FALSE
-    )
+  expect_warning(
+    psock <- suppressMessages(
+      parallelize_fun(
+        1:500,
+        worker,
+        cores = 4,
+        backend = "psock",
+        seed = 20260731,
+        throw_error = FALSE,
+        verbose = FALSE
+      )
+    ),
+    "Found 45 failed results"
   )
 
   expect_identical(psock, sequential)
@@ -512,15 +524,15 @@ test_that("seeded results remain stable when some inputs fail", {
 test_that("seed validation rejects invalid values", {
   expect_error(
     parallelize_fun(1:2, identity, seed = NA, verbose = FALSE),
-    "seed must be NULL or a single integer"
+    "`seed` must be NULL or a single integer"
   )
   expect_error(
     parallelize_fun(1:2, identity, seed = c(1, 2), verbose = FALSE),
-    "seed must be NULL or a single integer"
+    "`seed` must be NULL or a single integer"
   )
   expect_error(
     parallelize_fun(1:2, identity, seed = 1.5, verbose = FALSE),
-    "seed must be NULL or a single integer"
+    "`seed` must be NULL or a single integer"
   )
 })
 
@@ -894,7 +906,7 @@ test_that("single-core total timeout is enforced between inputs", {
 test_that("total timeout validates its input", {
   expect_error(
     parallelize_fun(1:2, identity, total_timeout = 0, verbose = FALSE),
-    "total_timeout must be a positive number or Inf"
+    "`total_timeout` must be a positive number or Inf"
   )
 })
 
@@ -1099,20 +1111,22 @@ test_that("single-core and parallel modes keep the same mixed-result contract", 
   local_parallel_test_workers()
 
   run_backend <- function(backend, verbose, cores = 2L) {
-    suppressMessages(
-      parallelize_fun(
-        1:8,
-        function(x) {
-          if (x %in% c(3L, 7L)) stop("expected failure")
-          if (x == 5L) {
-            return(NULL)
-          }
-          x * 2L
-        },
-        cores = cores,
-        backend = backend,
-        verbose = verbose,
-        throw_error = FALSE
+    suppressWarnings(
+      suppressMessages(
+        parallelize_fun(
+          1:8,
+          function(x) {
+            if (x %in% c(3L, 7L)) stop("expected failure")
+            if (x == 5L) {
+              return(NULL)
+            }
+            x * 2L
+          },
+          cores = cores,
+          backend = backend,
+          verbose = verbose,
+          throw_error = FALSE
+        )
       )
     )
   }
@@ -1280,19 +1294,22 @@ test_that("failed tasks do not leak worker state within a batch", {
   local_parallel_test_workers()
   failed_indices <- c(7L, 14L, 21L, 28L, 35L)
 
-  result <- suppressMessages(
-    parallelize_fun(
-      seq_len(40L),
-      function(i) {
-        depth <- getOption("thisutils.parallel.depth", 0L)
-        options(thisutils.parallel.depth = 99L)
-        if (i %% 7L == 0L) stop("expected batch failure")
-        depth
-      },
-      cores = 2,
-      backend = "psock",
-      verbose = FALSE
-    )
+  expect_warning(
+    result <- suppressMessages(
+      parallelize_fun(
+        seq_len(40L),
+        function(i) {
+          depth <- getOption("thisutils.parallel.depth", 0L)
+          options(thisutils.parallel.depth = 99L)
+          if (i %% 7L == 0L) stop("expected batch failure")
+          depth
+        },
+        cores = 2,
+        backend = "psock",
+        verbose = FALSE
+      )
+    ),
+    "Found 5 failed results"
   )
 
   expect_identical(
@@ -1800,6 +1817,17 @@ test_that("detect_cores handles missing sessions and degenerate hardware", {
   expect_identical(detect_cores(), 1L)
   expect_identical(detect_cores(max_threads = 8), 1L)
   expect_identical(detect_cores(cores = 2, num_session = 4), 1L)
+})
+
+test_that("detect_cores honors OMP_THREAD_LIMIT", {
+  old_limit <- Sys.getenv("OMP_THREAD_LIMIT", unset = NA_character_)
+  on.exit(
+    if (is.na(old_limit)) Sys.unsetenv("OMP_THREAD_LIMIT") else Sys.setenv(OMP_THREAD_LIMIT = old_limit),
+    add = TRUE
+  )
+  Sys.setenv(OMP_THREAD_LIMIT = "1")
+  expect_identical(detect_cores(), 1L)
+  expect_identical(detect_cores(max_threads = 4), 1L)
 })
 
 test_that("verbose error reporting survives multi-element list inputs", {

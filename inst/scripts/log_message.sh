@@ -688,7 +688,7 @@ log_message() {
 
   local verbose_value
   verbose_value=$(get_verbose "$verbose")
-  if [[ "$verbose_value" != "true" && "$message_type" != "ask" ]]; then
+  if [[ "$verbose_value" != "true" && "$message_type" != "ask" && "$message_type" != "warning" ]]; then
     return 0
   fi
 
@@ -766,7 +766,7 @@ _run_log_message_demo() (
   log_message "{.path /bin/bash} is a path"
   log_message "{.pkg bash} is a package"
   log_message "{.val object} is a variable"
-  log_message "{.run bash scripts/log_message.sh} is a runnable file"
+  log_message "{.run bash inst/scripts/log_message.sh} is a runnable file"
   log_message "{.str object} is a string"
   log_message "{.strong abc} is a strong string"
   log_message "{.topic echo} is a shell help target"

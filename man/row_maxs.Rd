@@ -4,12 +4,12 @@
 \alias{row_maxs}
 \title{Row maxima}
 \usage{
-row_maxs(x, na.rm = TRUE)
+row_maxs(x, na_rm = TRUE)
 }
 \arguments{
 \item{x}{A dense or sparse matrix.}
 
-\item{na.rm}{Whether to ignore `NA` values.}
+\item{na_rm}{Whether to ignore `NA` values.}
 }
 \value{
 A numeric vector of row maxima. Implicit sparse zeros are

@@ -4,7 +4,7 @@
 \alias{wilkinsonp}
 \title{Wilkinson's P-value}
 \usage{
-wilkinsonp(p, r = 1, alpha = 0.05, log.p = FALSE)
+wilkinsonp(p, r = 1, alpha = 0.05, log_p = FALSE)
 }
 \arguments{
 \item{p}{A vector of P-values.}
@@ -13,7 +13,11 @@ wilkinsonp(p, r = 1, alpha = 0.05, log.p = FALSE)
 
 \item{alpha}{The significance level.}
 
-\item{log.p}{Whether to return the log of the P-value.}
+\item{log_p}{Whether to return the log of the P-value.}
+}
+\value{
+A list with combined P-value \code{p}, order statistic \code{pr}, \code{r}, critical
+threshold \code{critp}, \code{alpha}, and valid input P-values \code{validp}.
 }
 \description{
 Wilkinson's P-value
@@ -23,5 +27,12 @@ p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 wilkinsonp(p)
 wilkinsonp(p, r = 2)
 wilkinsonp(p, alpha = 0.01)
-wilkinsonp(p, log.p = TRUE)
+wilkinsonp(p, log_p = TRUE)
+}
+\references{
+Wilkinson, B. (1951). A statistical consideration in psychological research.
+\emph{Psychological Bulletin}, 48(2), 156-158. \doi{10.1037/h0059111}
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+\url{https://CRAN.R-project.org/package=metap}
 }

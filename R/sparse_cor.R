@@ -27,8 +27,9 @@
 #'   sparse result. The default, `Inf`, preserves the historical unbounded
 #'   output behavior; set a finite value to fail before returning an output
 #'   that exceeds the workflow's storage budget.
-#' @param ... Other arguments passed to [stats::cor()] for Spearman and Kendall
-#'   correlations.
+#' @param ... Additional parameters to other functions.
+#'
+#' @return A sparse correlation matrix.
 #'
 #' @details
 #' Pearson input and cross-products remain sparse. Centering, scaling, and
@@ -40,8 +41,6 @@
 #' Spearman and Kendall correlation require ranking and currently densify the
 #' input and full correlation result. Their estimated peak working size is
 #' checked against `max_dense_bytes` before conversion.
-#'
-#' @return A sparse correlation matrix.
 #'
 #' @export
 #'
@@ -104,7 +103,7 @@ sparse_cor <- function(
   ...
 ) {
   method <- match.arg(method)
-  .validate_sparse_cor_controls(
+  validate_sparse_cor_controls(
     allow_neg = allow_neg,
     remove_na = remove_na,
     remove_inf = remove_inf,
@@ -114,16 +113,10 @@ sparse_cor <- function(
     max_output_entries = max_output_entries
   )
 
-  if (!inherits(x, "sparseMatrix")) {
-    x <- as_matrix(x, return_sparse = TRUE)
-  }
-  x <- .as_dgC_matrix(x)
+  x <- as_dgc_matrix(x)
 
   if (!is.null(y)) {
-    if (!inherits(y, "sparseMatrix")) {
-      y <- as_matrix(y, return_sparse = TRUE)
-    }
-    y <- .as_dgC_matrix(y)
+    y <- as_dgc_matrix(y)
     if (nrow(x) != nrow(y)) {
       log_message(
         "{.arg x} and {.arg y} must have the same number of rows",
@@ -139,7 +132,7 @@ sparse_cor <- function(
   }
 
   if (identical(method, "pearson")) {
-    corr_mat <- .sparse_pearson_cor(
+    corr_mat <- sparse_pearson_cor(
       x = x,
       y = y,
       allow_neg = allow_neg,
@@ -151,7 +144,7 @@ sparse_cor <- function(
       max_output_entries = max_output_entries
     )
   } else {
-    corr_mat <- .dense_rank_cor(
+    corr_mat <- dense_rank_cor(
       x = x,
       y = y,
       method = method,
@@ -167,7 +160,7 @@ sparse_cor <- function(
   corr_mat
 }
 
-.validate_sparse_cor_controls <- function(
+validate_sparse_cor_controls <- function(
   allow_neg,
   remove_na,
   remove_inf,
@@ -176,23 +169,14 @@ sparse_cor <- function(
   max_dense_bytes,
   max_output_entries
 ) {
-  logical_controls <- list(
-    allow_neg = allow_neg,
-    remove_na = remove_na,
-    remove_inf = remove_inf
-  )
-  for (name in names(logical_controls)) {
-    value <- logical_controls[[name]]
-    if (!is.logical(value) || length(value) != 1L || is.na(value)) {
-      log_message(
-        "{.arg {name}} must be a single non-missing logical value",
-        message_type = "error"
-      )
-    }
-  }
+  validate_logical_scalar(allow_neg, "allow_neg")
+  validate_logical_scalar(remove_na, "remove_na")
+  validate_logical_scalar(remove_inf, "remove_inf")
   if (
-    !is.numeric(threshold) || length(threshold) != 1L ||
-      !is.finite(threshold) || threshold < 0
+    !is.numeric(threshold) ||
+      length(threshold) != 1L ||
+      !is.finite(threshold) ||
+      threshold < 0
   ) {
     log_message(
       "{.arg threshold} must be a single finite non-negative number",
@@ -200,31 +184,25 @@ sparse_cor <- function(
     )
   }
   if (
-    !is.numeric(block_size) || length(block_size) != 1L ||
-      is.na(block_size) || !is.finite(block_size) || block_size < 1 ||
-      block_size > .Machine$integer.max || block_size != floor(block_size)
+    !is.numeric(block_size) ||
+      length(block_size) != 1L ||
+      is.na(block_size) ||
+      !is.finite(block_size) ||
+      block_size < 1 ||
+      block_size > .Machine$integer.max ||
+      block_size != floor(block_size)
   ) {
     log_message(
       "{.arg block_size} must be a single positive integer",
       message_type = "error"
     )
   }
-  for (name in c("max_dense_bytes", "max_output_entries")) {
-    value <- get(name)
-    if (
-      !is.numeric(value) || length(value) != 1L || is.na(value) ||
-        value < 0 || (!is.finite(value) && !identical(value, Inf))
-    ) {
-      log_message(
-        "{.arg {name}} must be a single non-negative number or {.val Inf}",
-        message_type = "error"
-      )
-    }
-  }
+  validate_nonneg_limit(max_dense_bytes, "max_dense_bytes")
+  validate_nonneg_limit(max_output_entries, "max_output_entries")
   invisible(NULL)
 }
 
-.clean_cor_block <- function(
+clean_cor_block <- function(
   x,
   allow_neg,
   remove_na,
@@ -248,20 +226,18 @@ sparse_cor <- function(
   x
 }
 
-.sparse_column_moments <- function(x) {
+sparse_column_moments <- function(x) {
   n <- nrow(x)
   means <- as.numeric(Matrix::colMeans(x))
   stored_per_column <- diff(x@p)
   centered_sq <- x
-  centered_sq@x <- (
-    centered_sq@x - rep(means, times = stored_per_column)
-  )^2
+  centered_sq@x <- (centered_sq@x - rep(means, times = stored_per_column))^2
   sum_squares <- as.numeric(Matrix::colSums(centered_sq)) +
     (n - stored_per_column) * means^2
   list(mean = means, sd = sqrt(sum_squares / (n - 1L)))
 }
 
-.sparse_pearson_cor <- function(
+sparse_pearson_cor <- function(
   x,
   y,
   allow_neg,
@@ -276,8 +252,8 @@ sparse_cor <- function(
   n <- nrow(x)
   p <- ncol(x)
   q <- ncol(y_use)
-  x_moments <- .sparse_column_moments(x)
-  y_moments <- if (is.null(y)) x_moments else .sparse_column_moments(y_use)
+  x_moments <- sparse_column_moments(x)
+  y_moments <- if (is.null(y)) x_moments else sparse_column_moments(y_use)
 
   # Sparse cross-products and temporary sparse-output triplets can coexist.
   # Four doubles per potential output cell conservatively bounds the block
@@ -314,8 +290,8 @@ sparse_cor <- function(
         x,
         y_use[, target, drop = FALSE]
       )
-      cross_products <- .as_dgC_matrix(cross_products)
-      sparse_block <- sparse_pearson_block_cpp(
+      cross_products <- as_dgc_matrix(cross_products)
+      sparse_block <- sparse_pearson_block_impl(
         cross_products = cross_products,
         x_means = x_moments$mean,
         y_means = y_moments$mean[target],
@@ -371,7 +347,7 @@ sparse_cor <- function(
   result
 }
 
-.dense_rank_cor <- function(
+dense_rank_cor <- function(
   x,
   y,
   method,
@@ -387,10 +363,14 @@ sparse_cor <- function(
   n <- nrow(x)
   p <- ncol(x)
   q <- ncol(y_use)
-  estimated_bytes <- 4 * 8 * (n * p + if (is.null(y)) 0 else n * q + p * q)
+  estimated_bytes <- 4 * 8 * (
+    as.numeric(n) * p +
+      as.numeric(p) * q +
+      if (is.null(y)) 0 else as.numeric(n) * q
+  )
   if (estimated_bytes > max_dense_bytes) {
     log_message(
-      "Estimated dense working memory for {.val {method}} correlation is {format(round(estimated_bytes / 1024^2, 1), nsmall = 1)} MiB, above {.arg max_dense_bytes}. Use Pearson blocks, reduce the inputs, or raise the limit explicitly.",
+      "Estimated dense working memory for {.val {method}} correlation is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}. Use Pearson blocks, reduce the inputs, or raise the limit explicitly.",
       message_type = "error"
     )
   }
@@ -400,7 +380,7 @@ sparse_cor <- function(
   } else {
     stats::cor(as_matrix(x), as_matrix(y), method = method, ...)
   }
-  corr_mat <- .clean_cor_block(
+  corr_mat <- clean_cor_block(
     corr_mat,
     allow_neg = allow_neg,
     remove_na = remove_na,
@@ -431,13 +411,13 @@ sparse_cor <- function(
 #'   `Inf` for backward compatibility. Supply a finite value to enable the
 #'   guard.
 #'
+#' @return A list with covariance and correlation matrices.
+#'
 #' @details
 #' This lower-level helper deliberately returns dense covariance and
 #' correlation matrices and therefore requires memory proportional to
 #' `ncol(x) * ncol(y)`. Prefer [sparse_cor()] when a sparse, blockwise result is
 #' sufficient.
-#'
-#' @return A list with covariance and correlation matrices.
 #'
 #' @export
 #'
@@ -469,19 +449,10 @@ pearson_correlation <- function(
       message_type = "error"
     )
   }
-  if (
-    !is.numeric(max_dense_bytes) || length(max_dense_bytes) != 1L ||
-      is.na(max_dense_bytes) || max_dense_bytes < 0 ||
-      (!is.finite(max_dense_bytes) && !identical(max_dense_bytes, Inf))
-  ) {
-    log_message(
-      "{.arg max_dense_bytes} must be a single non-negative number or {.val Inf}",
-      message_type = "error"
-    )
-  }
-  x <- .as_dgC_matrix(x)
+  validate_nonneg_limit(max_dense_bytes, "max_dense_bytes")
+  x <- as_dgc_matrix(x)
   if (!is.null(y)) {
-    y <- .as_dgC_matrix(y)
+    y <- as_dgc_matrix(y)
   }
 
   n <- nrow(x)
@@ -495,16 +466,16 @@ pearson_correlation <- function(
   estimated_bytes <- 3 * 8 * ncol(x) * q
   if (estimated_bytes > max_dense_bytes) {
     log_message(
-      "Estimated dense output and working memory is {format(round(estimated_bytes / 1024^2, 1), nsmall = 1)} MiB, above {.arg max_dense_bytes}. Use {.fn sparse_cor} or raise the limit explicitly.",
+      "Estimated dense output and working memory is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}. Use {.fn sparse_cor} or raise the limit explicitly.",
       message_type = "error"
     )
   }
 
   mu_x <- Matrix::colMeans(x)
   if (is.null(y)) {
-    covmat <- (
-      (as.matrix(Matrix::crossprod(x)) - n * Matrix::tcrossprod(mu_x)) / (n - 1)
-    )
+    covmat <- ((as.matrix(Matrix::crossprod(x)) -
+      n * Matrix::tcrossprod(mu_x)) /
+      (n - 1))
     sdvec <- sqrt(diag(covmat))
     cormat <- covmat / tcrossprod(sdvec)
   } else {
@@ -516,9 +487,9 @@ pearson_correlation <- function(
     }
 
     mu_y <- Matrix::colMeans(y)
-    covmat <- (
-      (as.matrix(Matrix::crossprod(x, y)) - n * Matrix::tcrossprod(mu_x, mu_y)) / (n - 1)
-    )
+    covmat <- ((as.matrix(Matrix::crossprod(x, y)) -
+      n * Matrix::tcrossprod(mu_x, mu_y)) /
+      (n - 1))
     sdvecX <- sqrt((Matrix::colSums(x^2) - n * mu_x^2) / (n - 1))
     sdvecY <- sqrt((Matrix::colSums(y^2) - n * mu_y^2) / (n - 1))
     cormat <- covmat / Matrix::tcrossprod(sdvecX, sdvecY)

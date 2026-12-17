@@ -21,8 +21,9 @@ Default is \code{"Slant"}.}
 
 \item{colors}{Character vector, colors to use for the logo elements.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Warnings still signal and errors still stop when \code{FALSE}.}
 }
 \value{
 Creates a file named \verb{R/<pkg_name>-package.R}.

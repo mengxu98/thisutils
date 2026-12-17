@@ -160,7 +160,7 @@ test_that("LISI exact search strategies agree", {
     "batch",
     perplexity = 8,
     knn_algorithm = "brute_force",
-    n_threads = 1
+    cores = 1
   )
   clustered <- compute_lisi(
     X,
@@ -168,7 +168,7 @@ test_that("LISI exact search strategies agree", {
     "batch",
     perplexity = 8,
     knn_algorithm = "clustered",
-    n_threads = 1
+    cores = 1
   )
   automatic <- compute_lisi(
     X,
@@ -176,7 +176,7 @@ test_that("LISI exact search strategies agree", {
     "batch",
     perplexity = 8,
     knn_algorithm = "auto",
-    n_threads = 1
+    cores = 1
   )
 
   expect_equal(clustered, brute, tolerance = 1e-10)
@@ -194,7 +194,7 @@ test_that("LISI thread count is explicit and deterministic", {
     "batch",
     perplexity = 8,
     knn_algorithm = "brute_force",
-    n_threads = 1
+    cores = 1
   )
   parallel <- compute_lisi(
     X,
@@ -202,7 +202,7 @@ test_that("LISI thread count is explicit and deterministic", {
     "batch",
     perplexity = 8,
     knn_algorithm = "brute_force",
-    n_threads = 2
+    cores = 2
   )
   automatic <- compute_lisi(
     X,
@@ -231,12 +231,19 @@ test_that("compute_lisi exposes dense conversion and control validation", {
     compute_lisi(sparse_X, meta, "batch", max_dense_bytes = 1),
     "Estimated dense input"
   )
-  expect_error(
-    compute_lisi(X, meta, "batch", n_threads = 0),
-    "positive integer"
+  expect_identical(
+    compute_lisi(X, meta, "batch", perplexity = 5, cores = 0),
+    compute_lisi(X, meta, "batch", perplexity = 5, cores = 1)
   )
   expect_error(
     compute_lisi(X, meta, "batch", knn_algorithm = "approximate"),
     "arg"
+  )
+  expect_error(
+    compute_lisi(X, meta, "batch", perplexity = Inf),
+    "positive finite"
+  )
+  expect_no_warning(
+    compute_lisi(X, meta, "batch", perplexity = 1e12)
   )
 })

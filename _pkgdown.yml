@@ -12,7 +12,7 @@ template:
 
 navbar:
   structure:
-    left:  [articles, reference, tutorials, news]
+    left:  [reference, news]
     right: [search, github, mengxu, lightswitch]
 
   components:
@@ -62,24 +62,19 @@ reference:
   - fit_trends
   - matrix_to_table
   - pearson_correlation
-  - run_dense_topk
-  - run_sparse_topk
-  - run_sparse_topk_stored
+  - dense_topk
+  - sparse_topk
+  - sparse_topk_stored
   - sparse_cor
   - sparse_group_stats
   - sum_columns_by_group
   - table_to_matrix
 
-- subtitle: "Compatibility interfaces"
-- contents:
-  - run_sparse_topk_by_column
-  - run_sparse_stored_topk_by_column
-
 - subtitle: "Neighborhood and evaluation metrics"
 - contents:
   - classification_metrics_compute
   - compute_lisi
-  - run_biocneighbors_knn
+  - find_knn
 
 - subtitle: "Research-package interoperability"
 - contents:
@@ -123,9 +118,3 @@ reference:
 - contents:
   - figlet
   - figlet_font
-
-articles:
-- title: "Research-package workflows"
-  contents:
-  - research-package-workflows
-  - reliable-sparse-workflows

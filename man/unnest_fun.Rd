@@ -17,6 +17,9 @@ that entire row will be dropped from the output.
 If you want to preserve all rows,
 use \code{keep_empty = TRUE} to replace size-0 elements with a single row of missing values.}
 }
+\value{
+A data frame with the selected list-columns expanded.
+}
 \description{
 Implement similar functions to the \code{tidyr::unnest} function.
 }

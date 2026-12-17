@@ -7,6 +7,7 @@ import io
 import os
 import re
 import sys
+import warnings
 from typing import List, Optional, Sequence
 
 
@@ -614,8 +615,8 @@ def log_message(
         raise LogMessageError(msg)
 
     verbose_value = get_verbose(verbose)
-    if not verbose_value and message_type != "ask":
-        # 'ask' is not silenced, matching 'error' and the R implementation
+    if not verbose_value and message_type not in {"ask", "warning"}:
+        # 'ask' and 'warning' are not silenced, matching 'error' and the R implementation
         return None
 
     validate_params(level, symbol, text_color, back_color, text_style, timestamp_style)
@@ -623,7 +624,7 @@ def log_message(
     if timestamp_format is None:
         timestamp_format = dt.datetime.now().strftime("[%Y-%m-%d %H:%M:%S] ")
 
-    if message_type == "ask":
+    if verbose_value or message_type == "ask":
         output_message(
             msg=msg,
             message_type=message_type,
@@ -639,23 +640,11 @@ def log_message(
             timestamp_style=timestamp_style,
             plain_text=plain_text,
         )
-        return ask_yes_no_cancel()
 
-    output_message(
-        msg=msg,
-        message_type=message_type,
-        cli_model=cli_model,
-        text_color=text_color,
-        back_color=back_color,
-        text_style=text_style,
-        timestamp=timestamp,
-        timestamp_format=timestamp_format,
-        level=level,
-        symbol=symbol,
-        multiline_indent=multiline_indent,
-        timestamp_style=timestamp_style,
-        plain_text=plain_text,
-    )
+    if message_type == "ask":
+        return ask_yes_no_cancel()
+    if message_type == "warning":
+        warnings.warn(msg, UserWarning, stacklevel=2)
     return None
 
 
@@ -693,7 +682,7 @@ def _run_demo() -> None:
     log_message("{.path /usr/bin/python3} is a path")
     log_message("{.pkg rich} is a package")
     log_message("{.val object} is a variable")
-    log_message("{.run python3 scripts/log_message.py} is a runnable file")
+    log_message("{.run python3 inst/scripts/log_message.py} is a runnable file")
     log_message("{.str object} is a string")
     log_message("{.strong abc} is a strong string")
     log_message("{.topic print} is a Python help target")

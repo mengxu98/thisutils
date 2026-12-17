@@ -10,7 +10,7 @@ using namespace Rcpp;
 // applying Pearson centering, scaling, and output filtering in one pass.
 //
 // [[Rcpp::export]]
-List sparse_pearson_block_cpp(
+List sparse_pearson_block_impl(
     const S4& cross_products,
     const NumericVector& x_means,
     const NumericVector& y_means,
