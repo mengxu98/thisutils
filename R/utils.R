@@ -166,7 +166,7 @@ capitalize <- function(x, force_tolower = FALSE) {
   }
   if (!inherits(x, "character")) {
     log_message(
-      "x must be the type of character.",
+      "{.arg x} must be a character vector",
       message_type = "error"
     )
   }
