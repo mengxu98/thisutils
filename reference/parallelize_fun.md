@@ -118,11 +118,11 @@ parallelize_fun(1:3, function(x) {
   Sys.sleep(0.2)
   x^2
 })
-#> ℹ [2026-12-17 03:40:06] Using 1 core
-#> ⠙ [2026-12-17 03:40:06] Running for 1 [1/3] ■■■         33% | ETA:  0s
-#> ✔ [2026-12-17 03:40:06] Completed 3 tasks in 624ms
+#> ℹ [2026-12-17 14:21:12] Using 1 core
+#> ⠙ [2026-12-17 14:21:12] Running for 1 [1/3] ■■■         33% | ETA:  0s
+#> ✔ [2026-12-17 14:21:12] Completed 3 tasks in 618ms
 #> 
-#> ℹ [2026-12-17 03:40:06] Building results
+#> ℹ [2026-12-17 14:21:12] Building results
 #> $`1`
 #> [1] 1
 #> 
@@ -137,8 +137,8 @@ parallelize_fun(list(1, 2, 3), function(x) {
   Sys.sleep(0.2)
   x^2
 }, cores = 2)
-#> ℹ [2026-12-17 03:40:06] Using 2 cores
-#> ℹ [2026-12-17 03:40:06] Building results
+#> ℹ [2026-12-17 14:21:13] Using 2 cores
+#> ℹ [2026-12-17 14:21:13] Building results
 #> [[1]]
 #> [1] 1
 #> 
@@ -154,11 +154,11 @@ parallelize_fun(1:5, function(x) {
   if (x == 3) stop("Error on element 3")
   x^2
 }, clean_result = FALSE)
-#> ℹ [2026-12-17 03:40:07] Using 1 core
-#> ℹ [2026-12-17 03:40:07] Building results
-#> ! [2026-12-17 03:40:07] Found 1 failed result
+#> ℹ [2026-12-17 14:21:14] Using 1 core
+#> ℹ [2026-12-17 14:21:14] Building results
+#> ! [2026-12-17 14:21:14] Found 1 failed result
 #> Warning: Found 1 failed result
-#> ℹ [2026-12-17 03:40:07] ✖ Error details:
+#> ℹ [2026-12-17 14:21:14] ✖ Error details:
 #> ℹ                       ✖ Error on element 3 (1): "3"
 #> $`1`
 #> [1] 1
@@ -190,13 +190,13 @@ parallelize_fun(1:5, function(x) {
   if (x == 3) stop("Error on element 3")
   x^2
 }, clean_result = TRUE)
-#> ℹ [2026-12-17 03:40:07] Using 1 core
-#> ℹ [2026-12-17 03:40:07] Building results
-#> ! [2026-12-17 03:40:07] Found 1 failed result
+#> ℹ [2026-12-17 14:21:14] Using 1 core
+#> ℹ [2026-12-17 14:21:14] Building results
+#> ! [2026-12-17 14:21:14] Found 1 failed result
 #> Warning: Found 1 failed result
-#> ℹ [2026-12-17 03:40:07] ✖ Error details:
+#> ℹ [2026-12-17 14:21:14] ✖ Error details:
 #> ℹ                       ✖ Error on element 3 (1): "3"
-#> ℹ [2026-12-17 03:40:07] Removed 1 failed result
+#> ℹ [2026-12-17 14:21:14] Removed 1 failed result
 #> $`1`
 #> [1] 1
 #> 
@@ -216,11 +216,11 @@ parallelize_fun(1:5, function(x) {
   if (x == 4) stop("Error on element 4")
   x^2
 })
-#> ℹ [2026-12-17 03:40:07] Using 1 core
-#> ℹ [2026-12-17 03:40:07] Building results
-#> ! [2026-12-17 03:40:07] Found 2 failed results
+#> ℹ [2026-12-17 14:21:14] Using 1 core
+#> ℹ [2026-12-17 14:21:14] Building results
+#> ! [2026-12-17 14:21:14] Found 2 failed results
 #> Warning: Found 2 failed results
-#> ℹ [2026-12-17 03:40:07] ✖ Error details:
+#> ℹ [2026-12-17 14:21:14] ✖ Error details:
 #> ℹ                       ✖ Error on element 3 (1): "2"
 #> ℹ                       ✖ Error on element 4 (1): "4"
 #> $`1`
@@ -263,9 +263,9 @@ parallelize_fun(1:5, function(x) {
   if (x == 3) stop("Error on element 3")
   x^2
 }, throw_error = FALSE)
-#> ℹ [2026-12-17 03:40:07] Using 1 core
-#> ℹ [2026-12-17 03:40:07] Building results
-#> ! [2026-12-17 03:40:07] Found 1 failed result
+#> ℹ [2026-12-17 14:21:14] Using 1 core
+#> ℹ [2026-12-17 14:21:14] Building results
+#> ! [2026-12-17 14:21:14] Found 1 failed result
 #> Warning: Found 1 failed result
 #> $`1`
 #> [1] 1
