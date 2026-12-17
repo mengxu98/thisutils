@@ -5,7 +5,7 @@
 \title{Switch matrix to table}
 \usage{
 matrix_to_table(
-  matrix,
+  x,
   row_names = NULL,
   col_names = NULL,
   threshold = 0,
@@ -13,7 +13,7 @@ matrix_to_table(
 )
 }
 \arguments{
-\item{matrix}{A matrix.}
+\item{x}{A matrix.}
 
 \item{row_names}{Character vector of row names to filter by.}
 

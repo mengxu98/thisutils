@@ -12,3 +12,6 @@ A logical value.
 \description{
 Check if the system is running on Apple Silicon
 }
+\examples{
+is_apple_silicon()
+}

@@ -1,12 +1,12 @@
 #' @title Compute Local Inverse Simpson's Index (LISI)
 #'
 #' @description
-#' Compute per-cell Local Inverse Simpson's Index (LISI) scores for one or more categorical variables.
+#' Compute per-observation Local Inverse Simpson's Index (LISI) scores for one or more categorical variables.
 #' This is a clean-room reimplementation of the `immunogenomics/LISI`.
 #'
 #' @md
-#' @param X A matrix-like object with cells in rows and embedding/features in columns.
-#' @param meta_data A data frame with one row per cell.
+#' @param X A matrix-like object with observations in rows and embedding/features in columns.
+#' @param meta_data A data frame with one row per observation.
 #' @param label_colnames Character vector of column names in `meta_data` to evaluate.
 #' @param perplexity Effective neighborhood size. Defaults to `30`.
 #' @param tol Tolerance used in the binary search for the target perplexity.
@@ -18,28 +18,28 @@
 #'   the requested neighborhood is less than one quarter of the data; otherwise
 #'   it uses brute force. `"brute_force"` and `"clustered"` force either exact
 #'   strategy.
-#' @param n_threads Number of C++ worker threads. `NULL` (the default) preserves
-#'   the earlier automatic hardware-thread selection. Supply a positive integer
-#'   to control CPU use explicitly.
+#' @param cores Number of C++ worker threads, normalized with [detect_cores()].
+#'   `NULL` (the default) uses all detected cores.
 #' @param max_dense_bytes Maximum estimated bytes allowed for the dense input
 #'   and its C++ row-major copy. The default, `Inf`, preserves earlier behavior;
 #'   supply a finite value to enable the guard.
+#'
+#' @return A data frame with one row per observation and one column per label.
 #'
 #' @details
 #' Both nearest-neighbor strategies are exact. Sparse `X` is converted to a
 #' dense matrix before neighbor search; this conversion is included in the
 #' `max_dense_bytes` check.
 #'
-#' @return A data frame with one row per cell and one column per label.
-#' @export
-#'
 #' @references
 #' Korsunsky I, Millard N, Fan J, et al. Fast, sensitive and accurate
 #' integration of single-cell data with Harmony. *Nature Methods* (2019).
-#' \url{https://www.nature.com/articles/s41592-019-0619-0}
+#' \doi{10.1038/s41592-019-0619-0}
 #'
 #' LISI reference implementation:
 #' \url{https://github.com/immunogenomics/LISI}
+#'
+#' @export
 #'
 #' @examples
 #' set.seed(1)
@@ -67,46 +67,23 @@ compute_lisi <- function(
   tol = 1e-5,
   max_iter = 50,
   knn_algorithm = c("auto", "brute_force", "clustered"),
-  n_threads = NULL,
+  cores = NULL,
   max_dense_bytes = Inf
 ) {
   knn_algorithm <- match.arg(knn_algorithm)
-  if (
-    !is.null(n_threads) && (
-      !is.numeric(n_threads) || length(n_threads) != 1L ||
-        is.na(n_threads) || !is.finite(n_threads) || n_threads < 1 ||
-        n_threads > .Machine$integer.max || n_threads != floor(n_threads)
-    )
-  ) {
-    log_message(
-      "{.arg n_threads} must be NULL or a single positive integer",
-      message_type = "error"
-    )
-  }
-  if (
-    !is.numeric(max_dense_bytes) || length(max_dense_bytes) != 1L ||
-      is.na(max_dense_bytes) || max_dense_bytes < 0 ||
-      (!is.finite(max_dense_bytes) && !identical(max_dense_bytes, Inf))
-  ) {
-    log_message(
-      "{.arg max_dense_bytes} must be a single non-negative number or {.val Inf}",
-      message_type = "error"
-    )
-  }
+  cores <- detect_cores(max_threads = cores)
+  validate_nonneg_limit(max_dense_bytes, "max_dense_bytes")
   if (is.null(dim(X))) {
     X <- as.matrix(X)
   }
   estimated_dense_bytes <- 2 * 8 * prod(dim(X))
   if (estimated_dense_bytes > max_dense_bytes) {
     log_message(
-      "Estimated dense input and C++ copy require {format(round(estimated_dense_bytes / 1024^2, 1), nsmall = 1)} MiB, above {.arg max_dense_bytes}",
+      "Estimated dense input and C++ copy require {format_mib(estimated_dense_bytes)} MiB, above {.arg max_dense_bytes}",
       message_type = "error"
     )
   }
-  if (inherits(X, "sparseMatrix")) {
-    X <- Matrix::as.matrix(X)
-  }
-  X <- as.matrix(X)
+  X <- as_matrix(X)
   if (!is.numeric(X)) {
     log_message(
       "X must be numeric",
@@ -137,25 +114,25 @@ compute_lisi <- function(
   if (
     !is.numeric(perplexity) ||
       length(perplexity) != 1 ||
-      is.na(perplexity) ||
+      !is.finite(perplexity) ||
       perplexity <= 0
   ) {
     log_message(
-      "{.arg perplexity} must be a single positive number",
+      "{.arg perplexity} must be a single positive finite number",
       message_type = "error"
     )
   }
   if (nrow(X) < 2) {
     log_message(
-      "At least two cells are required to compute {.pkg LISI}",
+      "At least two observations are required to compute {.pkg LISI}",
       message_type = "error"
     )
   }
 
-  n_neighbors <- min(
-    nrow(X) - 1L,
-    max(1L, as.integer(ceiling(perplexity * 3)) - 1L)
-  )
+  n_neighbors <- as.integer(min(
+    nrow(X) - 1,
+    max(1, ceiling(perplexity * 3) - 1)
+  ))
   label_ids <- matrix(
     NA_integer_,
     nrow = nrow(X),
@@ -187,7 +164,7 @@ compute_lisi <- function(
       tol = tol,
       max_iter = max_iter,
       knn_algorithm = knn_algorithm,
-      n_threads = if (is.null(n_threads)) 0L else as.integer(n_threads)
+      cores = cores
     )
   }
 

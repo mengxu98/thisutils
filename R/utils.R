@@ -59,9 +59,13 @@
 #' @param pkg The name of the package.
 #' @param fun The name of the function.
 #'
-#' @return Function.
+#' @return Function object, or `NULL` if not found in the namespace.
 #'
 #' @export
+#'
+#' @examples
+#' fn <- get_namespace_fun("base", "mean")
+#' fn(1:5)
 get_namespace_fun <- function(pkg, fun) {
   ns <- getNamespace(pkg)
   if (exists(fun, envir = ns, inherits = FALSE)) {
@@ -80,10 +84,12 @@ get_namespace_fun <- function(pkg, fun) {
 #' @md
 #' @param .fn A function, or function name as a string.
 #' @param .args A list or pairlist of argument values, or NULL.
-#' @param ... Other arguments passed to the function.
+#' @param ... Additional parameters to other functions.
 #' @param .env Evaluation environment for calls without arguments, or the parent
 #' of the temporary argument environment for calls with arguments. Captured
 #' expressions and caller-frame side effects use that temporary environment.
+#'
+#' @return The result of evaluating `.fn` with `.args` and `...`.
 #'
 #' @export
 #'
@@ -101,12 +107,16 @@ invoke_fun <- function(
   .env = rlang::caller_env()
 ) {
   if (!is.null(.args) && !is.list(.args)) {
-    rlang::abort("`.args` must be a list or NULL.")
+    log_message("{.arg .args} must be a list or NULL", message_type = "error")
   }
-  if (!is.function(.fn) && !(
-    rlang::is_scalar_character(.fn) && !is.na(.fn) && nzchar(.fn)
-  )) {
-    rlang::abort("`.fn` must be a function or a non-empty function name.")
+  if (
+    !is.function(.fn) &&
+      !(rlang::is_scalar_character(.fn) && !is.na(.fn) && nzchar(.fn))
+  ) {
+    log_message(
+      "{.arg .fn} must be a function or a non-empty function name",
+      message_type = "error"
+    )
   }
   args <- c(.args, list(...))
   if (!length(args)) {
@@ -136,6 +146,9 @@ invoke_fun <- function(
 #'
 #' @param x A vector of character strings to be capitalized.
 #' @param force_tolower Whether to force the remaining letters to be lowercase.
+#'
+#' @return A character vector with capitalized entries, or `NULL` if `x` is `NULL`.
+#'
 #' @export
 #'
 #' @examples
@@ -188,6 +201,9 @@ capitalize <- function(x, force_tolower = FALSE) {
 #' that entire row will be dropped from the output.
 #' If you want to preserve all rows,
 #' use `keep_empty = TRUE` to replace size-0 elements with a single row of missing values.
+#'
+#' @return A data frame with the selected list-columns expanded.
+#'
 #' @export
 #' @examples
 #' data <- data.frame(
@@ -298,30 +314,10 @@ remove_space <- function(
     )
   }
 
-  if (!is.logical(trim_start) || length(trim_start) != 1) {
-    log_message(
-      "{.arg trim_start} must be a single logical value",
-      message_type = "error"
-    )
-  }
-  if (!is.logical(trim_end) || length(trim_end) != 1) {
-    log_message(
-      "{.arg trim_end} must be a single logical value",
-      message_type = "error"
-    )
-  }
-  if (!is.logical(collapse_multiple) || length(collapse_multiple) != 1) {
-    log_message(
-      "{.arg collapse_multiple} must be a single logical value",
-      message_type = "error"
-    )
-  }
-  if (!is.logical(preserve_newlines) || length(preserve_newlines) != 1) {
-    log_message(
-      "{.arg preserve_newlines} must be a single logical value",
-      message_type = "error"
-    )
-  }
+  validate_logical_scalar(trim_start, "trim_start")
+  validate_logical_scalar(trim_end, "trim_end")
+  validate_logical_scalar(collapse_multiple, "collapse_multiple")
+  validate_logical_scalar(preserve_newlines, "preserve_newlines")
 
   if (trim_start) {
     x <- gsub("^\\s+", "", x)
@@ -377,7 +373,7 @@ remove_space <- function(
 #'   }
 #' }
 #' f_evaluated <- try_get(expr = f())
-#' print(f_evaluated)
+#' f_evaluated
 try_get <- function(
   expr,
   max_tries = 5,
@@ -422,18 +418,25 @@ try_get <- function(
 #' Default is `"auto"`, which means to try different download methods.
 #' @param max_tries Number of tries for each download method.
 #' Default is `2`.
-#' @param ... Other arguments passed to [utils::download.file].
+#' @param ... Additional parameters to other functions.
+#'
+#' @return `NULL`, invisibly, when the download succeeds.
 #'
 #' @export
 download <- function(
   url,
   destfile,
   methods = c(
-    "auto", "wget", "libcurl", "curl", "wininet", "internal"
+    "auto",
+    "wget",
+    "libcurl",
+    "curl",
+    "wininet",
+    "internal"
   ),
   quiet = FALSE,
-  ...,
-  max_tries = 2
+  max_tries = 2,
+  ...
 ) {
   if (missing(url) || missing(destfile)) {
     log_message(
@@ -447,7 +450,7 @@ download <- function(
     for (method in methods) {
       status <- tryCatch(
         expr = {
-          suppressWarnings(
+          code <- suppressWarnings(
             utils::download.file(
               url = url,
               destfile = destfile,
@@ -456,8 +459,18 @@ download <- function(
               ...
             )
           )
-          status <- 1
-        }, error = function(error) {
+          if (identical(as.integer(code), 0L)) {
+            1L
+          } else {
+            log_message(
+              "Failed to download using {.pkg {method}}, from {.url {url}}",
+              message_type = "warning"
+            )
+            Sys.sleep(1)
+            NULL
+          }
+        },
+        error = function(error) {
           log_message(error)
           log_message(
             "Failed to download using {.pkg {method}}, from {.url {url}}",
@@ -484,10 +497,22 @@ download <- function(
 
 #' @title Wilkinson's P-value
 #'
+#' @md
 #' @param p A vector of P-values.
 #' @param r The number of studies to include in the P-value calculation.
 #' @param alpha The significance level.
-#' @param log.p Whether to return the log of the P-value.
+#' @param log_p Whether to return the log of the P-value.
+#'
+#' @return A list with combined P-value `p`, order statistic `pr`, `r`, critical
+#'   threshold `critp`, `alpha`, and valid input P-values `validp`.
+#'
+#' @references
+#' Wilkinson, B. (1951). A statistical consideration in psychological research.
+#' *Psychological Bulletin*, 48(2), 156-158. \doi{10.1037/h0059111}
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
@@ -495,13 +520,18 @@ download <- function(
 #' wilkinsonp(p)
 #' wilkinsonp(p, r = 2)
 #' wilkinsonp(p, alpha = 0.01)
-#' wilkinsonp(p, log.p = TRUE)
-wilkinsonp <- function(p, r = 1, alpha = 0.05, log.p = FALSE) {
+#' wilkinsonp(p, log_p = TRUE)
+wilkinsonp <- function(p, r = 1, alpha = 0.05, log_p = FALSE) {
   alpha <- ifelse(alpha > 1, alpha / 100, alpha)
-  stopifnot(alpha > 0, alpha < 1)
+  if (any(is.na(alpha) | alpha <= 0 | alpha >= 1)) {
+    log_message(
+      "{.arg alpha} must lie strictly between 0 and 1",
+      message_type = "error"
+    )
+  }
   alpha <- ifelse(alpha > 0.5, 1 - alpha, alpha)
-  keep <- (p >= 0) & (p <= 1)
-  invalid <- sum(1L * keep) < 2
+  keep <- is.finite(p) & (p >= 0) & (p <= 1)
+  invalid <- sum(keep) < 2
   if (invalid) {
     log_message(
       "Must have at least two valid P-values",
@@ -534,7 +564,7 @@ wilkinsonp <- function(p, r = 1, alpha = 0.05, log.p = FALSE) {
     pi <- sort(pi)
     pr <- pi[r]
     res <- list(
-      p = stats::pbeta(pr, r, k + 1 - r, log.p = log.p),
+      p = stats::pbeta(pr, r, k + 1 - r, log.p = log_p),
       pr = pr,
       r = r,
       critp = stats::qbeta(alpha, r, k + 1 - r),
@@ -547,48 +577,83 @@ wilkinsonp <- function(p, r = 1, alpha = 0.05, log.p = FALSE) {
 
 #' @title Maximum P-value
 #'
+#' @md
 #' @inheritParams wilkinsonp
+#'
+#' @return A list with combined P-value `p`, maximum valid P-value `pr`, `r`,
+#'   critical threshold `critp`, `alpha`, and valid input P-values `validp`.
+#'
+#' @references
+#' Wilkinson, B. (1951). A statistical consideration in psychological research.
+#' *Psychological Bulletin*, 48(2), 156-158. \doi{10.1037/h0059111}
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
 #' p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 #' maximump(p)
 #' maximump(p, alpha = 0.01)
-#' maximump(p, log.p = TRUE)
-maximump <- function(p, alpha = 0.05, log.p = FALSE) {
-  keep <- (p >= 0) & (p <= 1)
+#' maximump(p, log_p = TRUE)
+maximump <- function(p, alpha = 0.05, log_p = FALSE) {
+  keep <- is.finite(p) & (p >= 0) & (p <= 1)
   validp <- p[keep]
   k <- length(validp)
-  res <- wilkinsonp(p, r = k, alpha, log.p)
+  res <- wilkinsonp(p, r = k, alpha = alpha, log_p = log_p)
   res
 }
 
 #' @title Minimum P-value
 #'
+#' @md
 #' @inheritParams wilkinsonp
+#'
+#' @return A list with combined P-value `p`, minimum valid P-value `pr`, `r`,
+#'   critical threshold `critp`, `alpha`, and valid input P-values `validp`.
+#'
+#' @references
+#' Tippett, L. H. C. (1931). *The Methods of Statistics*. Williams & Norgate, London.
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
 #' p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 #' minimump(p)
 #' minimump(p, alpha = 0.01)
-#' minimump(p, log.p = TRUE)
-minimump <- function(p, alpha = 0.05, log.p = FALSE) {
-  res <- wilkinsonp(p, r = 1, alpha, log.p)
+#' minimump(p, log_p = TRUE)
+minimump <- function(p, alpha = 0.05, log_p = FALSE) {
+  res <- wilkinsonp(p, r = 1, alpha = alpha, log_p = log_p)
   res
 }
 
 #' @title Mean P-value
 #'
+#' @md
 #' @inheritParams wilkinsonp
+#'
+#' @return A list with z-statistic `z`, combined P-value `p`, and valid input P-values `validp`.
+#'
+#' @references
+#' Edgington, E. S. (1972). A normal curve method for combining probability values
+#' from independent experiments. *Journal of Psychology*, 82(1), 85-89.
+#' \doi{10.1080/00223980.1972.9916970}
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
 #' p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 #' meanp(p)
 meanp <- function(p) {
-  keep <- (p >= 0) & (p <= 1)
-  invalid <- sum(1L * keep) < 4
+  keep <- is.finite(p) & (p >= 0) & (p <= 1)
+  invalid <- sum(keep) < 4
   validp <- p[keep]
   if (invalid) {
     log_message(
@@ -621,15 +686,28 @@ meanp <- function(p) {
 
 #' @title Sum P-value
 #'
+#' @md
 #' @inheritParams wilkinsonp
+#'
+#' @return A list with combined P-value `p`, conservative bound `conservativep`,
+#'   and valid input P-values `validp`.
+#'
+#' @references
+#' Edgington, E. S. (1972). An additive method for combining probability values
+#' from independent experiments. *Journal of Psychology*, 80(2), 351-363.
+#' \doi{10.1080/00223980.1972.9924813}
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
 #' p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 #' sump(p)
 sump <- function(p) {
-  keep <- (p >= 0) & (p <= 1)
-  invalid <- sum(1L * keep) < 2
+  keep <- is.finite(p) & (p >= 0) & (p <= 1)
+  invalid <- sum(keep) < 2
   if (invalid) {
     log_message(
       "Must have at least two valid P-values",
@@ -676,7 +754,19 @@ sump <- function(p) {
 
 #' @title Vote P-value
 #'
+#' @md
 #' @inheritParams wilkinsonp
+#'
+#' @return A list with combined P-value `p`, positive vote count `pos`, negative
+#'   vote count `neg`, `alpha`, and valid input P-values `validp`.
+#'
+#' @references
+#' Becker, B. J. (1994). Combining significance levels. In *The Handbook of
+#' Research Synthesis* (pp. 215-230). Russell Sage Foundation.
+#'
+#' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+#' \url{https://CRAN.R-project.org/package=metap}
+#'
 #' @export
 #'
 #' @examples
@@ -685,8 +775,13 @@ sump <- function(p) {
 #' votep(p, alpha = 0.01)
 votep <- function(p, alpha = 0.5) {
   alpha <- ifelse(alpha > 1, alpha / 100, alpha)
-  stopifnot(alpha > 0, alpha < 1)
-  keep <- (p >= 0) & (p <= 1)
+  if (any(is.na(alpha) | alpha <= 0 | alpha >= 1)) {
+    log_message(
+      "{.arg alpha} must lie strictly between 0 and 1",
+      message_type = "error"
+    )
+  }
+  keep <- is.finite(p) & (p >= 0) & (p <= 1)
   alp <- vector("numeric", 2)
   if (alpha <= 0.5) {
     alp[1] <- alpha
@@ -695,7 +790,7 @@ votep <- function(p, alpha = 0.5) {
     alp[2] <- alpha
     alp[1] <- 1 - alpha
   }
-  invalid <- sum(1L * keep) < 2
+  invalid <- sum(keep) < 2
   if (invalid) {
     log_message(
       "Must have at least two valid P-values",
@@ -727,7 +822,9 @@ votep <- function(p, alpha = 0.5) {
       p <- 1
     } else {
       p <- stats::binom.test(
-        pos, pos + neg, 0.5,
+        pos,
+        pos + neg,
+        0.5,
         alternative = "greater"
       )$p.value
     }
@@ -746,6 +843,9 @@ votep <- function(p, alpha = 0.5) {
 #'
 #' @param x A list.
 #' @param depth The depth of the list.
+#'
+#' @return A single numeric value giving the maximum nesting depth.
+#'
 #' @export
 #'
 #' @examples
@@ -818,6 +918,9 @@ is_outlier <- function(
 #' A logical value.
 #'
 #' @export
+#'
+#' @examples
+#' check_ci_env()
 check_ci_env <- function() {
   if (interactive()) {
     return(TRUE)
@@ -841,6 +944,9 @@ check_ci_env <- function() {
 #' A logical value.
 #'
 #' @export
+#'
+#' @examples
+#' is_apple_silicon()
 is_apple_silicon <- function() {
   is_osx() &&
     identical(tolower(Sys.info()[["machine"]]), "arm64")
@@ -852,6 +958,9 @@ is_apple_silicon <- function() {
 #' A logical value.
 #'
 #' @export
+#'
+#' @examples
+#' is_linux()
 is_linux <- function() {
   identical(tolower(Sys.info()[["sysname"]]), "linux")
 }
@@ -862,6 +971,9 @@ is_linux <- function() {
 #' A logical value.
 #'
 #' @export
+#'
+#' @examples
+#' is_osx()
 is_osx <- function() {
   identical(tolower(Sys.info()[["sysname"]]), "darwin")
 }
@@ -872,6 +984,56 @@ is_osx <- function() {
 #' A logical value.
 #'
 #' @export
+#'
+#' @examples
+#' is_windows()
 is_windows <- function() {
   identical(.Platform$OS.type, "windows")
+}
+
+validate_logical_scalar <- function(value, name) {
+  if (!is.logical(value) || length(value) != 1L || is.na(value)) {
+    log_message(
+      "{.arg {name}} must be TRUE or FALSE",
+      message_type = "error"
+    )
+  }
+  invisible(value)
+}
+
+validate_nonneg_limit <- function(value, name) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1L ||
+      is.na(value) ||
+      value < 0 ||
+      (!is.finite(value) && !identical(value, Inf))
+  ) {
+    log_message(
+      "{.arg {name}} must be a single non-negative number or {.val Inf}",
+      message_type = "error"
+    )
+  }
+  invisible(value)
+}
+
+validate_positive_int_scalar <- function(value, name) {
+  if (
+    !is.numeric(value) ||
+      length(value) != 1L ||
+      !is.finite(value) ||
+      value < 1 ||
+      value > .Machine$integer.max ||
+      value != floor(value)
+  ) {
+    log_message(
+      "{.arg {name}} must be a single positive integer",
+      message_type = "error"
+    )
+  }
+  as.integer(value)
+}
+
+format_mib <- function(bytes) {
+  format(round(bytes / 1024^2, 1), nsmall = 1)
 }

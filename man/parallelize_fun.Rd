@@ -47,8 +47,9 @@ Default is \code{10L}.}
 \item{timestamp_format}{Format string for timestamp display.
 Default is \code{"\%Y-\%m-\%d \%H:\%M:\%S"}.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Warnings still signal and errors still stop when \code{FALSE}.}
 
 \item{backend}{Parallel backend. \code{"auto"} uses PSOCK on every platform.
 Use \code{"fork"} to opt in to forked workers on supported systems.

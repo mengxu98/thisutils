@@ -12,3 +12,6 @@ A logical value.
 \description{
 Check if the operating system is Linux
 }
+\examples{
+is_linux()
+}

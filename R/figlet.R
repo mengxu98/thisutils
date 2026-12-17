@@ -32,7 +32,7 @@ figlet <- function(
   strip = TRUE
 ) {
   font <- figlet_font(font)
-  str <- .figlet_render(
+  str <- figlet_render(
     text,
     font,
     width,
@@ -47,7 +47,7 @@ figlet <- function(
   return(str)
 }
 
-.figlet_render <- function(
+figlet_render <- function(
   text,
   font,
   width = getOption("width", 80),
@@ -59,19 +59,22 @@ figlet <- function(
     text <- unlist(strsplit(text, "\n", fixed = TRUE))
   }
   if (length(text) == 1L) {
-    dat <- .figlet_render_horizontal(text, font)
+    dat <- figlet_render_horizontal(text, font)
   } else {
-    dat <- lapply(text, .figlet_render_horizontal, font)
+    dat <- lapply(text, figlet_render_horizontal, font)
   }
-  lines <- .figlet_render_layout(
-    dat, font$options$hard_blank, width, justify,
+  lines <- figlet_render_layout(
+    dat,
+    font$options$hard_blank,
+    width,
+    justify,
     absolute
   )
-  mat <- .figlet_render_vertical(lines, font)
-  .matrix_to_text(mat, strip = strip)
+  mat <- figlet_render_vertical(lines, font)
+  figlet_matrix_to_text(mat, strip = strip)
 }
 
-.figlet_render_horizontal <- function(text, font) {
+figlet_render_horizontal <- function(text, font) {
   state <- list(
     curr_char_width = 0L,
     prev_char_width = 0L
@@ -91,7 +94,7 @@ figlet <- function(
     }
 
     state$curr_char_width <- cur_char$width
-    max_smush <- .smush_amount(
+    max_smush <- smush_amount(
       buffer,
       cur_char$data,
       font$options,
@@ -118,9 +121,10 @@ figlet <- function(
       }
       right <- add_right[, i]
 
-      smushed <- .vcapply(
-        seq_len(height), function(row) {
-          .smush_chars(
+      smushed <- vcapply(
+        seq_len(height),
+        function(row) {
+          smush_chars(
             left[row],
             right[row],
             font$options,
@@ -146,7 +150,7 @@ figlet <- function(
   buffer
 }
 
-.figlet_render_vertical <- function(lines, font) {
+figlet_render_vertical <- function(lines, font) {
   if (length(lines) == 1L) {
     return(lines[[1]])
   }
@@ -155,7 +159,7 @@ figlet <- function(
   width <- ncol(buffer)
   for (line in 2:length(lines)) {
     cur_line <- lines[[line]]
-    max_smush <- .vsmush_amount(
+    max_smush <- vsmush_amount(
       buffer,
       cur_line,
       font$options
@@ -170,9 +174,10 @@ figlet <- function(
       above <- add_above[idx, ]
       below <- add_below[i, ]
 
-      smushed <- .vcapply(
-        seq_len(width), function(col) {
-          .vsmush_chars(above[col], below[col], font$options)
+      smushed <- vcapply(
+        seq_len(width),
+        function(col) {
+          vsmush_chars(above[col], below[col], font$options)
         }
       )
 
@@ -190,7 +195,7 @@ figlet <- function(
   buffer
 }
 
-.figlet_render_layout <- function(
+figlet_render_layout <- function(
   buffer,
   hard_blank,
   width,
@@ -204,8 +209,9 @@ figlet <- function(
       end = integer()
     )
     for (line in buffer) {
-      tmp <- .figlet_render_layout_template(
-        line, hard_blank,
+      tmp <- figlet_render_layout_template(
+        line,
+        hard_blank,
         length(template$start),
         sum(nchar(template$template))
       )
@@ -213,7 +219,7 @@ figlet <- function(
     }
     buffer <- do.call(cbind, buffer)
   } else {
-    template <- .figlet_render_layout_template(buffer, hard_blank)
+    template <- figlet_render_layout_template(buffer, hard_blank)
   }
 
   template$template <- gsub("(?<= ) ", "-", template$template, perl = TRUE)
@@ -248,8 +254,9 @@ figlet <- function(
   lapply(seq_along(words), line)
 }
 
-.figlet_render_layout_template <- function(
-  text, hard_blank,
+figlet_render_layout_template <- function(
+  text,
+  hard_blank,
   offset_char = 0,
   offset_text = 0
 ) {
@@ -267,12 +274,16 @@ figlet <- function(
   )
 }
 
-#' Get a figlet font
+#' @title Get a figlet font
 #'
-#' @param font Path or name of the font to load
+#' @md
+#' @param font Path or name of the font to load.
 #'
-#' @return A `figlet_font` object for use with [figlet]
+#' @return A `figlet_font` object for use with [figlet()].
 #' @export
+#'
+#' @examples
+#' figlet_font("Slant")
 figlet_font <- function(font) {
   if (inherits(font, "figlet_font")) {
     return(font)
@@ -283,11 +294,11 @@ figlet_font <- function(font) {
       "fonts/Slant.flf",
       package = "thisutils"
     )
-    return(.figlet_font_read(font_path))
+    return(figlet_font_read(font_path))
   }
 
   if (file.exists(font)) {
-    return(.figlet_font_read(font))
+    return(figlet_font_read(font))
   }
 
   log_message(
@@ -296,7 +307,7 @@ figlet_font <- function(font) {
   )
 }
 
-.figlet_font_read <- function(filename) {
+figlet_font_read <- function(filename) {
   name <- tools::file_path_sans_ext(basename(filename))
   if (!file.exists(filename)) {
     log_message(
@@ -305,11 +316,12 @@ figlet_font <- function(font) {
     )
   }
   data <- readLines(filename, warn = FALSE)
-  options <- .figlet_font_options(data, filename)
+  options <- figlet_font_options(data, filename)
 
   is_comment <- seq_len(options$comment_lines) + 1L
-  chars <- .figlet_font_characters(
-    data[-c(1L, is_comment)], options
+  chars <- figlet_font_characters(
+    data[-c(1L, is_comment)],
+    options
   )
   ret <- list(
     name = name,
@@ -321,7 +333,7 @@ figlet_font <- function(font) {
   ret
 }
 
-.figlet_font_options <- function(data, filename) {
+figlet_font_options <- function(data, filename) {
   if (length(data) == 0) {
     log_message(
       "{.file {filename}} is empty",
@@ -345,8 +357,14 @@ figlet_font <- function(font) {
   }
 
   nms <- c(
-    "hard_blank", "height", "base_line", "max_length",
-    "old_layout", "comment_lines", "print_direction", "full_layout"
+    "hard_blank",
+    "height",
+    "base_line",
+    "max_length",
+    "old_layout",
+    "comment_lines",
+    "print_direction",
+    "full_layout"
   )
 
   msg <- max(0L, length(nms) - length(header))
@@ -366,7 +384,8 @@ figlet_font <- function(font) {
     } else {
       options$full_layout <- as.integer(
         bitwOr(
-          bitwAnd(options$old_layout, 31L), 128L
+          bitwAnd(options$old_layout, 31L),
+          128L
         )
       )
     }
@@ -377,7 +396,7 @@ figlet_font <- function(font) {
   options
 }
 
-.figlet_font_characters <- function(data, options) {
+figlet_font_characters <- function(data, options) {
   code_standard <- 32:126
   code_extra <- c(196, 214, 220, 228, 246, 252, 223)
   code_req <- c(code_standard, code_extra)
@@ -386,12 +405,12 @@ figlet_font <- function(font) {
   dat_req <- matrix(data[i_req], options$height)
   chars <- vector("list", max(code_req))
   chars[code_req] <- lapply(seq_along(code_req), function(i) {
-    .figlet_font_character(dat_req[, i], options)
+    figlet_font_character(dat_req[, i], options)
   })
   chars
 }
 
-.figlet_font_character <- function(x, options) {
+figlet_font_character <- function(x, options) {
   if (any(is.na(iconv(x)))) {
     return(NULL)
   }
@@ -418,11 +437,11 @@ figlet_font <- function(font) {
   )
 }
 
-.vcapply <- function(X, FUN, ...) {
+vcapply <- function(X, FUN, ...) {
   vapply(X, FUN, character(1), ...)
 }
 
-.matrix_to_text <- function(m, strip) {
+figlet_matrix_to_text <- function(m, strip) {
   ret <- apply(m, 1, paste, collapse = "")
   if (strip) {
     ret <- sub(" +$", "", ret)
@@ -432,10 +451,10 @@ figlet_font <- function(font) {
   ret
 }
 
-.smush_chars <- function(left, right, options, state) {
-  if (.is_space(left)) {
+smush_chars <- function(left, right, options, state) {
+  if (is_figlet_space(left)) {
     return(right)
-  } else if (.is_space(right)) {
+  } else if (is_figlet_space(right)) {
     return(left)
   }
 
@@ -475,7 +494,7 @@ figlet_font <- function(font) {
   NULL
 }
 
-.smush_amount <- function(buffer, cur_char, options, state) {
+smush_amount <- function(buffer, cur_char, options, state) {
   if (bitwAnd(options$smush_mode, bitwOr(128, 64)) == 0) {
     return(0L)
   }
@@ -491,7 +510,7 @@ figlet_font <- function(font) {
       line_right <- ll
     }
 
-    linebd <- .length_rstrip(line_left)
+    linebd <- length_rstrip(line_left)
     if (linebd < 1L) {
       linebd <- 1L
     }
@@ -503,7 +522,7 @@ figlet_font <- function(font) {
       ch1 <- ""
     }
 
-    charbd <- length(line_right) - .length_lstrip(line_right) + 1L
+    charbd <- length(line_right) - length_lstrip(line_right) + 1L
     if (charbd <= length(line_right)) {
       ch2 <- line_right[charbd]
     } else {
@@ -515,7 +534,7 @@ figlet_font <- function(font) {
 
     if (ch1 == "" || ch1 == " ") {
       amt <- amt + 1L
-    } else if (ch2 != "" && !is.null(.smush_chars(ch1, ch2, options, state))) {
+    } else if (ch2 != "" && !is.null(smush_chars(ch1, ch2, options, state))) {
       amt <- amt + 1L
     }
 
@@ -527,19 +546,19 @@ figlet_font <- function(font) {
   max_smush
 }
 
-.vsmush_amount <- function(buffer, cur_line, options) {
+vsmush_amount <- function(buffer, cur_line, options) {
   max_smush <- options$height
   for (col in seq_len(min(ncol(buffer), ncol(cur_line)))) {
     line_above <- buffer[, col]
     line_below <- cur_line[, col]
 
-    linebd <- .length_rstrip(line_above)
+    linebd <- length_rstrip(line_above)
     if (linebd < 1L) {
       linebd <- 1L
     }
     ch1 <- line_above[linebd]
 
-    charbd <- length(line_below) - .length_lstrip(line_below) + 1L
+    charbd <- length(line_below) - length_lstrip(line_below) + 1L
     if (charbd <= length(line_below)) {
       ch2 <- line_below[charbd]
     } else {
@@ -551,7 +570,7 @@ figlet_font <- function(font) {
 
     if (ch1 == "" || ch1 == " ") {
       amt <- amt + 1L
-    } else if (ch2 != "" && !is.null(.vsmush_chars(ch1, ch2, options))) {
+    } else if (ch2 != "" && !is.null(vsmush_chars(ch1, ch2, options))) {
       amt <- amt + 1L
     }
 
@@ -563,10 +582,10 @@ figlet_font <- function(font) {
   max_smush
 }
 
-.vsmush_chars <- function(above, below, options) {
-  if (.is_space(above)) {
+vsmush_chars <- function(above, below, options) {
+  if (is_figlet_space(above)) {
     return(below)
-  } else if (.is_space(below)) {
+  } else if (is_figlet_space(below)) {
     return(above)
   }
 
@@ -584,11 +603,11 @@ figlet_font <- function(font) {
   NULL
 }
 
-.is_space <- function(x) {
+is_figlet_space <- function(x) {
   grepl("\\s", x, perl = TRUE)
 }
 
-.length_lstrip <- function(x) {
+length_lstrip <- function(x) {
   if (length(x) == 0) {
     return(0L)
   }
@@ -602,7 +621,7 @@ figlet_font <- function(font) {
   length(i) - which(i)[[1]] + 1L
 }
 
-.length_rstrip <- function(x) {
+length_rstrip <- function(x) {
   if (length(x) == 0) {
     return(0L)
   }

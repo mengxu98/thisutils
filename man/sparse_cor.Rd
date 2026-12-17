@@ -49,8 +49,7 @@ sparse result. The default, \code{Inf}, preserves the historical unbounded
 output behavior; set a finite value to fail before returning an output
 that exceeds the workflow's storage budget.}
 
-\item{...}{Other arguments passed to \code{\link[stats:cor]{stats::cor()}} for Spearman and Kendall
-correlations.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A sparse correlation matrix.

@@ -11,6 +11,9 @@ capitalize(x, force_tolower = FALSE)
 
 \item{force_tolower}{Whether to force the remaining letters to be lowercase.}
 }
+\value{
+A character vector with capitalized entries, or `NULL` if `x` is `NULL`.
+}
 \description{
 Capitalize the first letter of each word
 }

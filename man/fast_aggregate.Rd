@@ -15,7 +15,7 @@ fast_aggregate(x, groupings = NULL, form = NULL, fun = "sum", ...)
 
 \item{fun}{Aggregation: `"sum"`, `"mean"`, or `"count"`.}
 
-\item{...}{Unused.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A sparse matrix with groups in rows.
@@ -29,4 +29,8 @@ fast_aggregate(
   groupings = c("a", "a", "b"),
   fun = "sum"
 )
+}
+\references{
+Adapted from the `Matrix.utils` sparse aggregation design:
+\url{https://github.com/cvarrichio/Matrix.utils}
 }

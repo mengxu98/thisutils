@@ -52,8 +52,8 @@ SEXP call_sparse_matrix(const IntegerVector& sparse_i_vec,
 //' @param return_sparse Whether to return a sparse matrix. Defaults to `false`.
 //'
 //' @return A matrix.
-//' @export
 //' @seealso [matrix_to_table]
+//' @export
 //'
 //' @examples
 //' table <- data.frame(

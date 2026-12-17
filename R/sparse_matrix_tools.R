@@ -1,6 +1,6 @@
 #' @title Collapse sparse matrix rows by group
 #'
-#' @param matrix A sparse matrix.
+#' @param x A sparse matrix.
 #' @param group A vector defining the output row groups.
 #'
 #' @return A sparse matrix with rows collapsed by `group`.
@@ -12,28 +12,29 @@
 #'   sparse = TRUE
 #' )
 #' collapse_sparse_rows(mat, c("g1", "g1", "g2"))
-collapse_sparse_rows <- function(matrix, group) {
-  if (length(group) != nrow(matrix)) {
-    cli::cli_abort(
-      "{.arg group} length must match the number of rows of {.arg matrix}"
+collapse_sparse_rows <- function(x, group) {
+  if (length(group) != nrow(x)) {
+    log_message(
+      "{.arg group} length must match the number of rows of {.arg x}",
+      message_type = "error"
     )
   }
 
   group <- as.character(group)
   keep <- !is.na(group) & nzchar(group)
-  matrix <- matrix[keep, , drop = FALSE]
+  x <- x[keep, , drop = FALSE]
   group <- group[keep]
 
   levels_use <- unique(group)
-  matrix_summary <- Matrix::summary(matrix)
+  matrix_summary <- Matrix::summary(x)
   i_new <- match(group[matrix_summary$i], levels_use)
 
   Matrix::sparseMatrix(
     i = i_new,
     j = matrix_summary$j,
     x = matrix_summary$x,
-    dims = c(length(levels_use), ncol(matrix)),
-    dimnames = list(levels_use, colnames(matrix))
+    dims = c(length(levels_use), ncol(x)),
+    dimnames = list(levels_use, colnames(x))
   )
 }
 
@@ -76,9 +77,8 @@ sum_columns_by_group <- function(x, groups) {
   out
 }
 
-sparse_matrix_maxima <- function(x, margin = 1L, na.rm = TRUE) {
-  x <- methods::as(methods::as(x, "dMatrix"), "generalMatrix")
-  x <- methods::as(x, "CsparseMatrix")
+sparse_matrix_maxima <- function(x, margin = 1L, na_rm = TRUE) {
+  x <- as_dgc_matrix(x)
   if (identical(margin, 1L)) {
     x <- Matrix::t(x)
   }
@@ -98,7 +98,7 @@ sparse_matrix_maxima <- function(x, margin = 1L, na.rm = TRUE) {
     return(out)
   }
   stored_n <- tabulate(sm$j, nbins = nc)
-  maxima <- tapply(sm$x, sm$j, max, na.rm = na.rm)
+  maxima <- tapply(sm$x, sm$j, max, na.rm = na_rm)
   idx <- as.integer(names(maxima))
   implicit_zero <- stored_n[idx] < nr
   values <- as.numeric(maxima)
@@ -110,7 +110,7 @@ sparse_matrix_maxima <- function(x, margin = 1L, na.rm = TRUE) {
 #' @title Column maxima
 #'
 #' @param x A dense or sparse matrix.
-#' @param na.rm Whether to ignore `NA` values.
+#' @param na_rm Whether to ignore `NA` values.
 #'
 #' @return A numeric vector of column maxima. Implicit sparse zeros are
 #' treated as zero.
@@ -119,11 +119,11 @@ sparse_matrix_maxima <- function(x, margin = 1L, na.rm = TRUE) {
 #'
 #' @examples
 #' col_maxs(matrix(c(-2, 0, 3, 1), nrow = 2))
-col_maxs <- function(x, na.rm = TRUE) {
+col_maxs <- function(x, na_rm = TRUE) {
   if (inherits(x, "sparseMatrix")) {
-    return(sparse_matrix_maxima(x, margin = 2L, na.rm = na.rm))
+    return(sparse_matrix_maxima(x, margin = 2L, na_rm = na_rm))
   }
-  stats::setNames(apply(as.matrix(x), 2L, max, na.rm = na.rm), colnames(x))
+  stats::setNames(apply(as.matrix(x), 2L, max, na.rm = na_rm), colnames(x))
 }
 
 #' @title Row maxima
@@ -137,11 +137,11 @@ col_maxs <- function(x, na.rm = TRUE) {
 #'
 #' @examples
 #' row_maxs(matrix(c(-2, 0, 3, 1), nrow = 2))
-row_maxs <- function(x, na.rm = TRUE) {
+row_maxs <- function(x, na_rm = TRUE) {
   if (inherits(x, "sparseMatrix")) {
-    return(sparse_matrix_maxima(x, margin = 1L, na.rm = na.rm))
+    return(sparse_matrix_maxima(x, margin = 1L, na_rm = na_rm))
   }
-  stats::setNames(apply(as.matrix(x), 1L, max, na.rm = na.rm), rownames(x))
+  stats::setNames(apply(as.matrix(x), 1L, max, na.rm = na_rm), rownames(x))
 }
 
 aggregate_summary_fun <- list(
@@ -151,18 +151,18 @@ aggregate_summary_fun <- list(
   min = function(x) base::min(x, na.rm = TRUE)
 )
 
-dMcast <- function(
+sparse_model_cast <- function(
   data,
   formula,
-  fun.aggregate = "sum",
-  value.var = NULL,
-  as.factors = FALSE,
-  factor.nas = TRUE,
-  drop.unused.levels = TRUE
+  fun_aggregate = "sum",
+  value_var = NULL,
+  as_factors = FALSE,
+  factor_nas = TRUE,
+  drop_unused_levels = TRUE
 ) {
   values <- 1
-  if (!is.null(value.var)) {
-    values <- data[, value.var]
+  if (!is.null(value_var)) {
+    values <- data[, value_var]
   }
   alltms <- stats::terms(formula, data = data)
   response <- rownames(
@@ -174,7 +174,8 @@ dMcast <- function(
   i2 <- strsplit(interactions, ":")
   newterms <- unlist(
     lapply(
-      i2, function(x) {
+      i2,
+      function(x) {
         paste("paste(", paste(x, collapse = ","), ",", "sep='_'", ")")
       }
     )
@@ -185,23 +186,25 @@ dMcast <- function(
   )
   allvars <- all.vars(alltms)
   data <- data[, c(allvars), drop = FALSE]
-  if (as.factors) {
+  if (as_factors) {
     data <- data.frame(lapply(data, as.factor))
   }
   characters <- unlist(lapply(data, is.character))
   data[, characters] <- lapply(
-    data[, characters, drop = FALSE], as.factor
+    data[, characters, drop = FALSE],
+    as.factor
   )
   factors <- unlist(lapply(data, is.factor))
   data[, factors] <- lapply(
-    data[, factors, drop = FALSE], function(x) {
-      if (factor.nas) {
+    data[, factors, drop = FALSE],
+    function(x) {
+      if (factor_nas) {
         if (any(is.na(x))) {
           levels(x) <- c(levels(x), "NA")
           x[is.na(x)] <- "NA"
         }
       }
-      if (drop.unused.levels) {
+      if (drop_unused_levels) {
         if (nlevels(x) != length(stats::na.omit(unique(x)))) {
           x <- factor(as.character(x))
         }
@@ -220,7 +223,8 @@ dMcast <- function(
   )
   broken_names <- grep("paste(", colnames(result), fixed = TRUE)
   colnames(result)[broken_names] <- lapply(
-    colnames(result)[broken_names], function(x) {
+    colnames(result)[broken_names],
+    function(x) {
       x <- gsub("paste(", replacement = "", x = x, fixed = TRUE)
       x <- gsub(pattern = ", ", replacement = "_", x = x, fixed = TRUE)
       x <- gsub(
@@ -240,7 +244,7 @@ dMcast <- function(
     result <- fast_aggregate(
       result,
       data[, responses, drop = FALSE],
-      fun = fun.aggregate
+      fun = fun_aggregate
     )
   }
   result
@@ -252,9 +256,13 @@ dMcast <- function(
 #' @param groupings Group labels, recycled to a one-column data frame.
 #' @param form Optional model formula used to build the grouping design.
 #' @param fun Aggregation: `"sum"`, `"mean"`, or `"count"`.
-#' @param ... Unused.
+#' @param ... Additional parameters to other functions.
 #'
 #' @return A sparse matrix with groups in rows.
+#'
+#' @references
+#' Adapted from the `Matrix.utils` sparse aggregation design:
+#' \url{https://github.com/cvarrichio/Matrix.utils}
 #'
 #' @export
 #'
@@ -272,7 +280,7 @@ fast_aggregate <- function(
   ...
 ) {
   if (!inherits(x, "Matrix")) {
-    x <- Matrix::Matrix(as.matrix(x), sparse = TRUE)
+    x <- as_matrix(x, return_sparse = TRUE)
   }
   if (identical(fun, "count")) {
     x <- x != 0
@@ -288,7 +296,7 @@ fast_aggregate <- function(
     form <- stats::as.formula("~0+.")
   }
   form <- stats::as.formula(form)
-  mapping <- dMcast(groupings2, form)
+  mapping <- sparse_model_cast(groupings2, form)
   colnames(mapping) <- substring(colnames(mapping), 2)
   result <- Matrix::t(mapping) %*% x
   if (identical(fun, "mean")) {
@@ -336,21 +344,28 @@ aggregate_matrix <- function(
   }
   if (length(groups) == nrow(x)) {
     group_levels <- levels(factor(groups))
-    agg_mat <- vapply(group_levels, function(g) {
-      chunk <- x[which(groups == g), , drop = FALSE]
-      vapply(seq_len(ncol(x)), function(j) fun(chunk[, j]), numeric(1))
-    }, numeric(ncol(x)))
+    agg_mat <- vapply(
+      group_levels,
+      function(g) {
+        chunk <- x[which(groups == g), , drop = FALSE]
+        vapply(seq_len(ncol(x)), function(j) fun(chunk[, j]), numeric(1))
+      },
+      numeric(ncol(x))
+    )
     agg_mat <- Matrix::Matrix(
       matrix(
         agg_mat,
-        nrow = ncol(x), ncol = length(group_levels),
+        nrow = ncol(x),
+        ncol = length(group_levels),
         dimnames = list(colnames(x), group_levels)
       ),
       sparse = TRUE
     )
   } else if (length(groups) <= 1) {
     agg_mat <- vapply(
-      seq_len(ncol(x)), function(j) fun(x[, j]), numeric(1)
+      seq_len(ncol(x)),
+      function(j) fun(x[, j]),
+      numeric(1)
     )
     agg_mat <- Matrix::Matrix(
       matrix(agg_mat, ncol = 1L, dimnames = list(colnames(x), groups)),
@@ -390,16 +405,26 @@ sparse_group_stats <- function(
     log_message("{.arg x} must be a {.cls dgCMatrix}", message_type = "error")
   }
   if (
-    !is.numeric(n_groups) || is.complex(n_groups) ||
-      length(n_groups) != 1L || !is.null(dim(n_groups)) ||
-      !is.finite(n_groups) || n_groups < 0 ||
-      n_groups > .Machine$integer.max || n_groups != floor(n_groups)
+    !is.numeric(n_groups) ||
+      is.complex(n_groups) ||
+      length(n_groups) != 1L ||
+      !is.null(dim(n_groups)) ||
+      !is.finite(n_groups) ||
+      n_groups < 0 ||
+      n_groups > .Machine$integer.max ||
+      n_groups != floor(n_groups)
   ) {
-    log_message("{.arg n_groups} must be a non-negative integer", message_type = "error")
+    log_message(
+      "{.arg n_groups} must be a non-negative integer",
+      message_type = "error"
+    )
   }
   if (
-    !is.numeric(group) || is.complex(group) || !is.null(dim(group)) ||
-      length(group) != ncol(x) || anyNA(group) ||
+    !is.numeric(group) ||
+      is.complex(group) ||
+      !is.null(dim(group)) ||
+      length(group) != ncol(x) ||
+      anyNA(group) ||
       (length(group) && (min(group) < 1 || max(group) > n_groups)) ||
       (!is.integer(group) && any(group != floor(group)))
   ) {

@@ -10,7 +10,7 @@
 #' evaluation, consistent serial/parallel execution, structured messages, and
 #' research-package interoperability.
 #'
-#' @author Xu Meng (Maintainer), \email{mengxu98@qq.com}
+#' @author Meng Xu (Maintainer), \email{mengxu98@qq.com}
 #'
 #' @source \url{https://mengxu98.github.io/thisutils/}
 #'

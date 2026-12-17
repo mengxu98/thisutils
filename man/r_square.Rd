@@ -18,7 +18,7 @@ The \eqn{R^2} value.
 Coefficient of determination (\eqn{R^2})
 }
 \examples{
-y <- rnorm(100)
-y_pred <- y + rnorm(100, sd = 0.5)
+y <- stats::rnorm(100)
+y_pred <- y + stats::rnorm(100, sd = 0.5)
 r_square(y, y_pred)
 }

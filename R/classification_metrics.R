@@ -37,6 +37,12 @@ classification_metrics_compute <- function(
 ) {
   predicted <- as.character(predicted)
   truth <- as.character(truth)
+  if (length(predicted) != length(truth)) {
+    log_message(
+      "{.arg predicted} and {.arg truth} must have the same length",
+      message_type = "error"
+    )
+  }
   keep <- !is.na(predicted) & !is.na(truth)
   predicted <- predicted[keep]
   truth <- truth[keep]

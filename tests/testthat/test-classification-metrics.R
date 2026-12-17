@@ -20,3 +20,10 @@ test_that("classification_metrics_compute returns stable empty results", {
   expect_true(all(is.na(unlist(result[names(result) != "class_table"]))))
   expect_null(result$class_table)
 })
+
+test_that("classification_metrics_compute rejects mismatched label lengths", {
+  expect_error(
+    classification_metrics_compute(c("A", "B"), c("A", "B", "C")),
+    "same length"
+  )
+})

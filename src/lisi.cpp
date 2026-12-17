@@ -198,7 +198,7 @@ ClusterIndex build_cluster_index(const double* x, int n, int p) {
   return index;
 }
 
-double hbeta_distances_cpp(
+double hbeta_distances(
     const std::vector<double>& distances,
     int k,
     double beta,
@@ -231,7 +231,7 @@ double hbeta_distances_cpp(
   return static_cast<double>(entropy);
 }
 
-void find_neighbor_probs_distances_cpp(
+void find_neighbor_probs_distances(
     const std::vector<double>& distances,
     int k,
     double perplexity,
@@ -243,7 +243,7 @@ void find_neighbor_probs_distances_cpp(
   float beta_min = -std::numeric_limits<float>::infinity();
   float beta_max = std::numeric_limits<float>::infinity();
 
-  double entropy = hbeta_distances_cpp(distances, k, beta, probs);
+  double entropy = hbeta_distances(distances, k, beta, probs);
   float entropy_diff = static_cast<float>(entropy) - target_entropy;
   int tries = 0;
 
@@ -256,7 +256,7 @@ void find_neighbor_probs_distances_cpp(
       beta = std::isfinite(beta_min) ? (beta + beta_min) / 2.0 : beta / 2.0;
     }
 
-    entropy = hbeta_distances_cpp(distances, k, beta, probs);
+    entropy = hbeta_distances(distances, k, beta, probs);
     entropy_diff = static_cast<float>(entropy) - target_entropy;
     ++tries;
   }
@@ -349,7 +349,7 @@ struct LisiMatrixWorker {
         distances[neighbor] = std::sqrt(std::max(0.0, heap[neighbor].dist_sq));
       }
 
-      find_neighbor_probs_distances_cpp(
+      find_neighbor_probs_distances(
         distances,
         k,
         perplexity,
@@ -536,7 +536,7 @@ struct ClusteredLisiMatrixWorker {
         distances[neighbor] = std::sqrt(std::max(0.0, heap[neighbor].dist_sq));
       }
 
-      find_neighbor_probs_distances_cpp(
+      find_neighbor_probs_distances(
         distances,
         k,
         perplexity,
@@ -600,10 +600,10 @@ struct ClusteredLisiMatrixWorker {
 };
 
 template<class Worker_>
-void run_parallel_worker(const Worker_& worker, int n, int n_threads) {
-  unsigned int thread_count = n_threads == 0
+void run_parallel_worker(const Worker_& worker, int n, int cores) {
+  unsigned int thread_count = cores == 0
     ? std::thread::hardware_concurrency()
-    : static_cast<unsigned int>(n_threads);
+    : static_cast<unsigned int>(cores);
   if (thread_count == 0) {
     thread_count = 1;
   }
@@ -644,7 +644,7 @@ NumericMatrix compute_lisi_matrix(
     double tol = 1e-5,
     int max_iter = 50,
     std::string knn_algorithm = "auto",
-    int n_threads = 0) {
+    int cores = 0) {
   const int n = X.nrow();
   const int p = X.ncol();
   const int n_labels = batch_labels.ncol();
@@ -673,8 +673,8 @@ NumericMatrix compute_lisi_matrix(
       knn_algorithm != "clustered") {
     stop("knn_algorithm must be one of 'auto', 'brute_force', or 'clustered'.");
   }
-  if (n_threads < 0) {
-    stop("n_threads must be non-negative, where zero selects hardware threads.");
+  if (cores < 0) {
+    stop("cores must be non-negative, where zero selects hardware threads.");
   }
 
   std::vector<double> x_row_major = make_row_major_checked(X);
@@ -710,7 +710,7 @@ NumericMatrix compute_lisi_matrix(
       tol,
       max_iter
     );
-    run_parallel_worker(worker, n, n_threads);
+    run_parallel_worker(worker, n, cores);
   } else {
     LisiMatrixWorker worker(
       x_row_major.data(),
@@ -725,7 +725,7 @@ NumericMatrix compute_lisi_matrix(
       tol,
       max_iter
     );
-    run_parallel_worker(worker, n, n_threads);
+    run_parallel_worker(worker, n, cores);
   }
 
   return out;

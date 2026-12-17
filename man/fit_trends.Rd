@@ -17,7 +17,8 @@ fit_trends(
   padjust_method = "fdr",
   return_fitted = TRUE,
   cores = 1,
-  verbose = TRUE
+  verbose = TRUE,
+  max_dense_bytes = Inf
 )
 }
 \arguments{
@@ -49,6 +50,9 @@ scale for predictions. Defaults to the median positive finite exposure.}
 \item{cores}{Number of GAM workers.}
 
 \item{verbose}{Report fitting failures and progress.}
+
+\item{max_dense_bytes}{Maximum estimated bytes allowed for coercing \code{x} to a
+dense matrix. Defaults to \code{Inf}; supply a finite value to enable the guard.}
 }
 \value{
 A list with \code{statistics}, \code{time}, and optional \code{fitted}, \code{lower},
@@ -60,11 +64,6 @@ PreTSA bounds equal fitted values, not confidence intervals.
 }
 \description{
 Fit feature trends
-}
-\details{
-Inputs are not transformed. PreTSA requires finite values;
-GAM omits unusable observations. Peak/valley times summarize the
-upper/lower 1\% of fitted values, including ties for PreTSA.
 }
 \examples{
 t <- seq(0, 1, length.out = 40)

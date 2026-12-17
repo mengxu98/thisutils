@@ -26,8 +26,11 @@ test_that("get_namespace_fun returns function from namespace", {
 })
 
 test_that("get_namespace_fun returns NULL for missing function", {
-  expect_message(
-    result <- get_namespace_fun("base", "nonexistent_function_xyz"),
+  expect_warning(
+    expect_message(
+      result <- get_namespace_fun("base", "nonexistent_function_xyz"),
+      "not found"
+    ),
     "not found"
   )
   expect_null(result)
@@ -153,10 +156,15 @@ test_that("wilkinsonp returns correct structure", {
   expect_true("p" %in% names(result))
   expect_true("pr" %in% names(result))
   expect_true("r" %in% names(result))
+  log_result <- wilkinsonp(p, log_p = TRUE)
+  expect_equal(log_result$p, log(result$p), tolerance = 1e-12)
 })
 
 test_that("wilkinsonp warns with too few valid p-values", {
-  expect_message(wilkinsonp(c(-1, 2)), "at least two")
+  expect_warning(
+    expect_message(wilkinsonp(c(-1, 2)), "at least two"),
+    "at least two"
+  )
 })
 
 test_that("maximump and minimump work", {
@@ -178,7 +186,10 @@ test_that("meanp returns correct structure", {
 })
 
 test_that("meanp warns with too few valid p-values", {
-  expect_message(meanp(c(0.01, 0.02, 0.03)), "at least four")
+  expect_warning(
+    expect_message(meanp(c(0.01, 0.02, 0.03)), "at least four"),
+    "at least four"
+  )
 })
 
 test_that("sump returns correct structure", {
@@ -205,4 +216,36 @@ test_that("try_get succeeds on working expression", {
 
 test_that("download errors on missing arguments", {
   expect_error(download())
+})
+
+test_that("p-value combiners omit NA, NaN, and non-finite inputs cleanly", {
+  p <- c(0.01, NA_real_, 0.02, NaN, 0.03, Inf, 0.04, 0.05)
+  expect_warning(res_w <- wilkinsonp(p), "omitted")
+  expect_identical(res_w$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
+  expect_warning(res_max <- maximump(p), "omitted")
+  expect_identical(res_max$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
+  expect_warning(res_mean <- meanp(p), "omitted")
+  expect_identical(res_mean$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
+  expect_warning(res_sum <- sump(p), "omitted")
+  expect_identical(res_sum$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
+  expect_warning(res_vote <- votep(p), "omitted")
+  expect_identical(res_vote$validp, c(0.01, 0.02, 0.03, 0.04, 0.05))
+})
+
+test_that("download treats non-zero download.file status as failure", {
+  testthat::local_mocked_bindings(
+    download.file = function(...) 1L,
+    .package = "utils"
+  )
+  testthat::local_mocked_bindings(
+    Sys.sleep = function(...) invisible(NULL),
+    .package = "base"
+  )
+  dest <- withr::local_tempfile()
+  suppressWarnings(suppressMessages(
+    expect_error(
+      download("https://example.invalid/file", dest, methods = "auto", max_tries = 1),
+      "Download failed"
+    )
+  ))
 })

@@ -30,6 +30,7 @@ __pycache__/
 *.pyc
 
 # Code files
+.claude
 .codex
 .codegraph
 .env

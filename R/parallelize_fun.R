@@ -277,14 +277,12 @@ parallelize_fun <- function(
     logical(1)
   )
   if (any(error_indices)) {
-    if (isTRUE(verbose)) {
-      log_message(
-        "Found {.pkg {sum(error_indices)}} failed result{?s}",
-        timestamp_format = timestamp_format,
-        message_type = "warning",
-        verbose = verbose
-      )
-    }
+    log_message(
+      "Found {.pkg {sum(error_indices)}} failed result{?s}",
+      timestamp_format = timestamp_format,
+      message_type = "warning",
+      verbose = verbose
+    )
 
     if (throw_error && verbose) {
       error_objects <- output_list[error_indices]
@@ -483,10 +481,12 @@ parallel_psock_worker_task_template <- function(
           )
         }
       )
-      if (!identical(
-        getOption("thisutils.parallel.depth", 0L),
-        task_depth
-      )) {
+      if (
+        !identical(
+          getOption("thisutils.parallel.depth", 0L),
+          task_depth
+        )
+      ) {
         options(thisutils.parallel.depth = task_depth)
       }
       result
@@ -553,17 +553,19 @@ parallel_collect_results_cluster <- function(
   if (backend == "fork") {
     context_id <- paste0(
       "context_",
-      length(ls(envir = .parallel_fork_contexts, all.names = TRUE)) + 1L
+      length(ls(envir = parallel_fork_contexts, all.names = TRUE)) + 1L
     )
     context <- new.env(parent = emptyenv())
     context$x <- x
     context$rng_streams <- rng_streams
     context$worker_task <- parallel_make_psock_worker_task(fun)
-    .parallel_fork_contexts[[context_id]] <- context
+    parallel_fork_contexts[[context_id]] <- context
     on.exit(
       {
-        if (exists(context_id, envir = .parallel_fork_contexts, inherits = FALSE)) {
-          rm(list = context_id, envir = .parallel_fork_contexts)
+        if (
+          exists(context_id, envir = parallel_fork_contexts, inherits = FALSE)
+        ) {
+          rm(list = context_id, envir = parallel_fork_contexts)
         }
       },
       add = TRUE
@@ -577,7 +579,10 @@ parallel_collect_results_cluster <- function(
     terminate_parallel_cluster(cl, worker_pids, force = force_cleanup),
     add = TRUE
   )
-  worker_pids <- unlist(parallel::clusterCall(cl, Sys.getpid), use.names = FALSE)
+  worker_pids <- unlist(
+    parallel::clusterCall(cl, Sys.getpid),
+    use.names = FALSE
+  )
 
   if (backend == "fork") {
     dispatch_task <- parallel_fork_worker_task
@@ -638,11 +643,13 @@ parallel_collect_results_cluster <- function(
         tag = job
       ),
       error = function(e) {
-        dead_workers <- worker_pids[!vapply(
-          worker_pids,
-          parallel_process_alive,
-          logical(1)
-        )]
+        dead_workers <- worker_pids[
+          !vapply(
+            worker_pids,
+            parallel_process_alive,
+            logical(1)
+          )
+        ]
         if (
           parallel_rethrow_send_error(
             dead_workers,
@@ -684,7 +691,9 @@ parallel_collect_results_cluster <- function(
     task_indices <- task_chunks[[job_index]]
     task_values <- result$value
     if (!is.list(task_values) || length(task_values) != length(task_indices)) {
-      stop(parallel_worker_error(cause = "Worker returned an invalid task batch."))
+      stop(parallel_worker_error(
+        cause = "Worker returned an invalid task batch."
+      ))
     }
     output_list[task_indices] <- task_values
     job_started[[job_index]] <- NA_real_
@@ -745,21 +754,25 @@ receive_parallel_result <- function(
       return(tryCatch(
         receive_result(cl),
         error = function(e) {
-          dead_workers <- worker_pids[!vapply(
-            worker_pids,
-            parallel_process_alive,
-            logical(1)
-          )]
+          dead_workers <- worker_pids[
+            !vapply(
+              worker_pids,
+              parallel_process_alive,
+              logical(1)
+            )
+          ]
           stop(parallel_worker_error(dead_workers, conditionMessage(e)))
         }
       ))
     }
 
-    dead_workers <- worker_pids[!vapply(
-      worker_pids,
-      parallel_process_alive,
-      logical(1)
-    )]
+    dead_workers <- worker_pids[
+      !vapply(
+        worker_pids,
+        parallel_process_alive,
+        logical(1)
+      )
+    ]
     if (length(dead_workers)) {
       stop(parallel_worker_error(dead_workers))
     }
@@ -778,12 +791,9 @@ receive_parallel_result <- function(
 parallel_scheduler_fun <- function(name) {
   fun <- get_namespace_fun("parallel", name)
   if (!is.function(fun)) {
-    stop(
-      sprintf(
-        "This R version does not provide the parallel scheduler function %s.",
-        name
-      ),
-      call. = FALSE
+    log_message(
+      "This R version does not provide the parallel scheduler function {.val {name}}",
+      message_type = "error"
     )
   }
   fun
@@ -792,9 +802,9 @@ parallel_scheduler_fun <- function(name) {
 parallel_validate_timeout <- function(value, name) {
   value <- suppressWarnings(as.numeric(value)[1L])
   if (!length(value) || is.na(value) || value <= 0) {
-    stop(
-      sprintf("%s must be a positive number or Inf.", name),
-      call. = FALSE
+    log_message(
+      "{.arg {name}} must be a positive number or Inf",
+      message_type = "error"
     )
   }
   value
@@ -805,7 +815,10 @@ parallel_validate_seed <- function(seed) {
     return(NULL)
   }
   if (length(seed) != 1L || !is.numeric(seed)) {
-    stop("seed must be NULL or a single integer.", call. = FALSE)
+    log_message(
+      "{.arg seed} must be NULL or a single integer",
+      message_type = "error"
+    )
   }
   value <- suppressWarnings(as.integer(seed)[1L])
   numeric_value <- suppressWarnings(as.numeric(seed)[1L])
@@ -815,7 +828,10 @@ parallel_validate_seed <- function(seed) {
       !is.finite(numeric_value) ||
       numeric_value != value
   ) {
-    stop("seed must be NULL or a single integer.", call. = FALSE)
+    log_message(
+      "{.arg seed} must be NULL or a single integer",
+      message_type = "error"
+    )
   }
   value
 }
@@ -911,10 +927,13 @@ parallel_process_alive <- function(pid) {
     ps::ps_handle(as.integer(pid)),
     error = function(e) NULL
   )
-  if (is.null(handle) || !isTRUE(tryCatch(
-    ps::ps_is_running(handle),
-    error = function(e) FALSE
-  ))) {
+  if (
+    is.null(handle) ||
+      !isTRUE(tryCatch(
+        ps::ps_is_running(handle),
+        error = function(e) FALSE
+      ))
+  ) {
     return(FALSE)
   }
 
@@ -1041,10 +1060,10 @@ parallel_signal_workers <- function(pids, signal) {
   invisible(NULL)
 }
 
-.parallel_fork_contexts <- new.env(parent = emptyenv())
+parallel_fork_contexts <- new.env(parent = emptyenv())
 
 parallel_fork_worker_task <- function(context_id, indices) {
-  context <- .parallel_fork_contexts[[context_id]]
+  context <- parallel_fork_contexts[[context_id]]
   context$worker_task(
     indices,
     context$x[indices],
@@ -1079,9 +1098,9 @@ progress_status <- function(x, index, has_names, show_values) {
 parallel_backend <- function(backend = c("auto", "fork", "psock")) {
   backend <- match.arg(backend)
   if (backend == "fork" && .Platform$OS.type == "windows") {
-    stop(
-      "The fork backend is unavailable on Windows; use backend = \"psock\".",
-      call. = FALSE
+    log_message(
+      "The fork backend is unavailable on Windows; use {.code backend = \"psock\"}",
+      message_type = "error"
     )
   }
   if (backend == "auto") {
@@ -1110,7 +1129,10 @@ make_parallel_psock_cluster <- function(cores) {
 
   launch_dir <- tempfile("thisutils-psock-", tmpdir = tempdir())
   if (!dir.create(launch_dir)) {
-    stop("Unable to create a temporary directory for PSOCK workers.", call. = FALSE)
+    log_message(
+      "Unable to create a temporary directory for PSOCK workers",
+      message_type = "error"
+    )
   }
   complete <- FALSE
   on.exit(
@@ -1233,14 +1255,81 @@ detect_cores <- function(
   max_threads = NULL,
   logical = FALSE
 ) {
+  parse_positive_int <- function(x) {
+    val <- suppressWarnings(as.integer(x)[1L])
+    if (length(val) == 0L || is.na(val) || val < 1L) NA_integer_ else val
+  }
+
+  cgroup_quota <- function() {
+    if (!identical(tolower(Sys.info()[["sysname"]]), "linux")) {
+      return(NA_integer_)
+    }
+    if (file.exists("/sys/fs/cgroup/cpu.max")) {
+      line <- tryCatch(
+        readLines("/sys/fs/cgroup/cpu.max", n = 1L, warn = FALSE),
+        error = function(...) character()
+      )
+      if (length(line) == 1L) {
+        parts <- strsplit(trimws(line), "\\s+")[[1L]]
+        if (length(parts) >= 2L && !identical(parts[[1L]], "max")) {
+          quota <- suppressWarnings(as.numeric(parts[[1L]]))
+          period <- suppressWarnings(as.numeric(parts[[2L]]))
+          if (
+            is.finite(quota) && is.finite(period) && quota > 0 && period > 0
+          ) {
+            return(max(1L, as.integer(floor(quota / period))))
+          }
+        }
+      }
+    }
+    quota_file <- "/sys/fs/cgroup/cpu/cpu.cfs_quota_us"
+    period_file <- "/sys/fs/cgroup/cpu/cpu.cfs_period_us"
+    if (file.exists(quota_file) && file.exists(period_file)) {
+      quota <- tryCatch(
+        suppressWarnings(as.numeric(readLines(
+          quota_file,
+          n = 1L,
+          warn = FALSE
+        ))),
+        error = function(...) NA_real_
+      )
+      period <- tryCatch(
+        suppressWarnings(as.numeric(readLines(
+          period_file,
+          n = 1L,
+          warn = FALSE
+        ))),
+        error = function(...) NA_real_
+      )
+      if (is.finite(quota) && is.finite(period) && quota > 0 && period > 0) {
+        return(max(1L, as.integer(floor(quota / period))))
+      }
+    }
+    NA_integer_
+  }
+
   detected_cores <- tryCatch(
     suppressWarnings(parallel::detectCores(logical = logical)),
     error = function(...) NA_integer_
   )
-  if (length(detected_cores) == 0L || !is.finite(detected_cores) || detected_cores < 1L) {
+  if (
+    length(detected_cores) == 0L ||
+      !is.finite(detected_cores) ||
+      detected_cores < 1L
+  ) {
     detected_cores <- 1L
   }
   detected_cores <- as.integer(detected_cores)
+
+  quota_limit <- cgroup_quota()
+  if (!is.na(quota_limit)) {
+    detected_cores <- min(detected_cores, quota_limit)
+  }
+
+  omp_limit <- parse_positive_int(Sys.getenv("OMP_THREAD_LIMIT", unset = ""))
+  if (!is.na(omp_limit)) {
+    detected_cores <- min(detected_cores, omp_limit)
+  }
 
   if (is.null(num_session)) {
     if (is.null(max_threads)) {
@@ -1258,7 +1347,9 @@ detect_cores <- function(
   }
   max_cores <- max(1L, detected_cores - 1L)
   requested_cores <- suppressWarnings(as.integer(cores)[1L])
-  if (!length(requested_cores) || is.na(requested_cores) || requested_cores < 1L) {
+  if (
+    !length(requested_cores) || is.na(requested_cores) || requested_cores < 1L
+  ) {
     requested_cores <- 1L
   }
   num_session <- suppressWarnings(as.integer(num_session)[1L])

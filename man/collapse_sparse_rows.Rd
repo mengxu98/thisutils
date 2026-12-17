@@ -4,10 +4,10 @@
 \alias{collapse_sparse_rows}
 \title{Collapse sparse matrix rows by group}
 \usage{
-collapse_sparse_rows(matrix, group)
+collapse_sparse_rows(x, group)
 }
 \arguments{
-\item{matrix}{A sparse matrix.}
+\item{x}{A sparse matrix.}
 
 \item{group}{A vector defining the output row groups.}
 }

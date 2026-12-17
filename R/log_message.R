@@ -12,7 +12,7 @@
 #' The evaluated result is returned invisibly unless it is visible by default.
 #' @param verbose Whether to print formatted output. If `NULL`, uses
 #' `options(log_message.verbose)` or `TRUE` when that option is unset.
-#' Without `expr`, warnings still signal and errors still stop when `FALSE`.
+#' Warnings still signal and errors still stop when `FALSE`.
 #' @param message_type Type of message.
 #' Could be choose one of `"info"`, `"success"`, `"warning"`, `"error"`, `"running"`, and `"ask"`.
 #' When `"ask"` is used, the function will prompt the user for a Yes/No/Cancel response using [utils::askYesNo],
@@ -383,12 +383,20 @@ log_message <- function(
   verbose <- get_verbose(verbose)
   message_type <- match.arg(message_type)
 
-  if (!expr_supplied && !verbose && !(message_type %in% c("warning", "error", "ask"))) {
+  if (
+    !expr_supplied &&
+      !verbose &&
+      !(message_type %in% c("warning", "error", "ask"))
+  ) {
     return(invisible(NULL))
   }
 
   msg <- build_message(...)
-  emit_message <- function(msg_text, msg_type = message_type, multiline = multiline_indent) {
+  emit_message <- function(
+    msg_text,
+    msg_type = message_type,
+    multiline = multiline_indent
+  ) {
     output_message(
       msg = msg_text,
       message_type = msg_type,
@@ -488,6 +496,12 @@ log_message <- function(
     )
   }
 
+  for (event in captured$events) {
+    if (identical(event$type, "warning")) {
+      warning(event$condition)
+    }
+  }
+
   if (!is.null(captured$error)) {
     stop(captured$error)
   }
@@ -529,9 +543,10 @@ get_verbose <- function(verbose = NULL) {
   verbose_global <- getOption("log_message.verbose", NULL)
 
   if (!is.null(verbose)) {
-    if (!is.logical(verbose) || length(verbose) != 1) {
-      cli::cli_alert_warning(
-        "{.arg verbose} is not a logical value, set to {.pkg TRUE}"
+    if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) {
+      rlang::warn(
+        "`verbose` is not a single logical value; using TRUE.",
+        call. = NULL
       )
       return(TRUE)
     }
@@ -543,14 +558,15 @@ get_verbose <- function(verbose = NULL) {
     return(TRUE)
   }
 
-  if (!is.logical(verbose_global) || length(verbose_global) != 1) {
-    cli::cli_alert_warning(
-      "{.arg log_message.verbose} is not a logical value, set to {.pkg NULL}"
+  if (
+    !is.logical(verbose_global) ||
+      length(verbose_global) != 1 ||
+      is.na(verbose_global)
+  ) {
+    rlang::warn(
+      "`options(log_message.verbose)` is not a single logical value; using TRUE.",
+      call. = NULL
     )
-    cli::cli_alert_warning(
-      "or using {.code options(log_message.verbose = TRUE/FALSE)}"
-    )
-    options(log_message.verbose = NULL)
     return(TRUE)
   }
 
@@ -641,11 +657,12 @@ capture_logged_expression <- function(
   visible <- FALSE
   captured_error <- NULL
 
-  append_event <- function(type, text) {
+  append_event <- function(type, text, condition = NULL) {
     events[[length(events) + 1]] <<- list(
       type = type,
       text = text,
-      message_type = NULL
+      message_type = NULL,
+      condition = condition
     )
   }
 
@@ -667,11 +684,19 @@ capture_logged_expression <- function(
       text
     )
     lines <- strsplit(combined_text, "\n", fixed = TRUE)[[1]]
-    ends_with_newline <- substr(combined_text, nchar(combined_text), nchar(combined_text)) == "\n"
+    ends_with_newline <- substr(
+      combined_text,
+      nchar(combined_text),
+      nchar(combined_text)
+    ) ==
+      "\n"
 
     if (ends_with_newline) {
       complete_lines <- lines
-      if (length(complete_lines) > 0 && identical(utils::tail(complete_lines, 1), "")) {
+      if (
+        length(complete_lines) > 0 &&
+          identical(utils::tail(complete_lines, 1), "")
+      ) {
         complete_lines <- utils::head(complete_lines, -1)
       }
       pending_output <<- character(0)
@@ -718,9 +743,15 @@ capture_logged_expression <- function(
 
   rewrite_cat_calls <- function(x, helper_symbol) {
     if (is.call(x)) {
-      pieces <- lapply(as.list(x), rewrite_cat_calls, helper_symbol = helper_symbol)
+      pieces <- lapply(
+        as.list(x),
+        rewrite_cat_calls,
+        helper_symbol = helper_symbol
+      )
 
-      if (is.symbol(pieces[[1]]) && identical(as.character(pieces[[1]]), "cat")) {
+      if (
+        is.symbol(pieces[[1]]) && identical(as.character(pieces[[1]]), "cat")
+      ) {
         pieces[[1]] <- helper_symbol
       }
 
@@ -728,7 +759,11 @@ capture_logged_expression <- function(
     }
 
     if (is.pairlist(x)) {
-      return(as.pairlist(lapply(x, rewrite_cat_calls, helper_symbol = helper_symbol)))
+      return(as.pairlist(lapply(
+        x,
+        rewrite_cat_calls,
+        helper_symbol = helper_symbol
+      )))
     }
 
     x
@@ -753,8 +788,10 @@ capture_logged_expression <- function(
     labels = NULL,
     append = FALSE
   ) {
-    use_base_cat <- !identical(file, "") || !identical(fill, FALSE) ||
-      !is.null(labels) || !identical(append, FALSE)
+    use_base_cat <- !identical(file, "") ||
+      !identical(fill, FALSE) ||
+      !is.null(labels) ||
+      !identical(append, FALSE)
 
     if (use_base_cat) {
       return(base::cat(
@@ -855,7 +892,8 @@ capture_logged_expression <- function(
           flush_pending_output()
           append_event(
             "warning",
-            sub("[\r\n]+$", "", conditionMessage(w))
+            sub("[\r\n]+$", "", conditionMessage(w)),
+            condition = w
           )
           invokeRestart("muffleWarning")
         }
@@ -1089,7 +1127,11 @@ validate_params <- function(
     }
   }
 
-  if (!is.logical(timestamp_style) || length(timestamp_style) != 1) {
+  if (
+    !is.logical(timestamp_style) ||
+      length(timestamp_style) != 1L ||
+      is.na(timestamp_style)
+  ) {
     cli::cli_abort(
       "{.arg timestamp_style} must be a single logical value",
       call = caller_call,
@@ -1287,20 +1329,7 @@ output_message <- function(
           back_color = back_color,
           text_style = text_style
         )
-        final_msg <- paste0(
-          timestamp_part,
-          if (symbol != "  ") {
-            paste(rep(symbol, level), collapse = "")
-          } else {
-            indent_part
-          },
-          if (symbol != "  ") {
-            " "
-          } else {
-            ""
-          },
-          styled_msg
-        )
+        final_msg <- paste0(timestamp_part, indent_part, styled_msg)
       }
     }
 

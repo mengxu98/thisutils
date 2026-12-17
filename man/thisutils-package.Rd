@@ -23,5 +23,5 @@ Useful links:
 
 }
 \author{
-Xu Meng (Maintainer), \email{mengxu98@qq.com}
+Meng Xu (Maintainer), \email{mengxu98@qq.com}
 }

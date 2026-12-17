@@ -9,10 +9,21 @@ meanp(p)
 \arguments{
 \item{p}{A vector of P-values.}
 }
+\value{
+A list with z-statistic \code{z}, combined P-value \code{p}, and valid input P-values \code{validp}.
+}
 \description{
 Mean P-value
 }
 \examples{
 p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 meanp(p)
+}
+\references{
+Edgington, E. S. (1972). A normal curve method for combining probability values
+from independent experiments. \emph{Journal of Psychology}, 82(1), 85-89.
+\doi{10.1080/00223980.1972.9916970}
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+\url{https://CRAN.R-project.org/package=metap}
 }

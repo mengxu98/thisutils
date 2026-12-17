@@ -109,10 +109,8 @@ List sparse_topk_by_column(
     if (take < n_candidates) {
       if (decreasing) {
         std::partial_sort(entries.begin(), entries.begin() + take, entries.end(), column_topk_desc);
-        std::sort(entries.begin(), entries.begin() + take, column_topk_desc);
       } else {
         std::partial_sort(entries.begin(), entries.begin() + take, entries.end(), column_topk_asc);
-        std::sort(entries.begin(), entries.begin() + take, column_topk_asc);
       }
     } else {
       if (decreasing) {
@@ -163,10 +161,8 @@ List dense_topk_by_column(NumericMatrix mat, int k, bool decreasing = false) {
     if (take < n_rows) {
       if (decreasing) {
         std::partial_sort(entries.begin(), entries.begin() + take, entries.end(), column_topk_desc);
-        std::sort(entries.begin(), entries.begin() + take, column_topk_desc);
       } else {
         std::partial_sort(entries.begin(), entries.begin() + take, entries.end(), column_topk_asc);
-        std::sort(entries.begin(), entries.begin() + take, column_topk_asc);
       }
     } else {
       if (decreasing) {

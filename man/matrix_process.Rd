@@ -4,18 +4,14 @@
 \alias{matrix_process}
 \title{Process matrix}
 \usage{
-matrix_process(
-  matrix,
-  method = c("raw", "zscore", "fc", "log2fc", "log1p"),
-  ...
-)
+matrix_process(x, method = c("raw", "zscore", "fc", "log2fc", "log1p"), ...)
 }
 \arguments{
-\item{matrix}{A matrix.}
+\item{x}{A matrix.}
 
 \item{method}{Method to use for processing the matrix.}
 
-\item{...}{Other arguments passed to the method.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A processed matrix.

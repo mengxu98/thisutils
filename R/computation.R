@@ -35,6 +35,8 @@ simulate_sparse_matrix <- function(
   decimal = 0,
   seed = 1
 ) {
+  rng_state <- parallel_capture_rng_state()
+  on.exit(parallel_restore_rng_state(rng_state), add = TRUE)
   set.seed(seed)
 
   nnz <- round(nrow * ncol * (1 - sparsity))
@@ -78,6 +80,9 @@ simulate_sparse_matrix <- function(
 #' Sparsity of matrix.
 #'
 #' @export
+#'
+#' @examples
+#' check_sparsity(matrix(c(0, 0, 1, 0), nrow = 2))
 check_sparsity <- function(x) {
   total_counts <- prod(dim(x))
 
@@ -92,7 +97,7 @@ check_sparsity <- function(x) {
   1 - sparsity_ratio
 }
 
-.sse <- function(y_true, y_pred) {
+sum_squared_error <- function(y_true, y_pred) {
   sum((y_true - y_pred)**2)
 }
 
@@ -107,11 +112,12 @@ check_sparsity <- function(x) {
 #' @export
 #'
 #' @examples
-#' y <- rnorm(100)
-#' y_pred <- y + rnorm(100, sd = 0.5)
+#' y <- stats::rnorm(100)
+#' y_pred <- y + stats::rnorm(100, sd = 0.5)
 #' r_square(y, y_pred)
 r_square <- function(y_true, y_pred) {
-  1 - .sse(y_true, y_pred) / .sse(y_true, mean(y_true))
+  1 -
+    sum_squared_error(y_true, y_pred) / sum_squared_error(y_true, mean(y_true))
 }
 
 #' @title Normalize numeric vector
@@ -122,7 +128,7 @@ r_square <- function(y_true, y_pred) {
 #' @param na_rm Whether to remove `NA` values,
 #' and if setting `TRUE`, using `0` instead.
 #' Default is `TRUE`.
-#' @param ... Parameters for other methods.
+#' @param ... Additional parameters to other functions.
 #'
 #' @return
 #' Normalized numeric vector.
@@ -259,9 +265,9 @@ normalization <- function(
 
 #' @title Process matrix
 #'
-#' @param matrix A matrix.
+#' @param x A matrix.
 #' @param method Method to use for processing the matrix.
-#' @param ... Other arguments passed to the method.
+#' @param ... Additional parameters to other functions.
 #'
 #' @return A processed matrix.
 #'
@@ -277,46 +283,46 @@ normalization <- function(
 #' m <- as_matrix(m)
 #' matrix_process(m, method = function(x) x / rowMeans(x))
 matrix_process <- function(
-  matrix,
+  x,
   method = c("raw", "zscore", "fc", "log2fc", "log1p"),
   ...
 ) {
   if (is.function(method)) {
-    matrix_processed <- method(matrix, ...)
+    matrix_processed <- method(x, ...)
   } else {
     method <- match.arg(method)
     if (method == "fc" && ...length() > 0L) {
       # Preserve argument matching errors without evaluating unused dots.
-      (function(matrix) NULL)(matrix, ...)
+      (function(x) NULL)(x, ...)
     }
     if (method %in% c("fc", "log2fc")) {
-      row_means <- if (inherits(matrix, "sparseMatrix")) {
-        Matrix::rowMeans(matrix)
+      row_means <- if (inherits(x, "sparseMatrix")) {
+        Matrix::rowMeans(x)
       } else {
-        rowMeans(matrix)
+        rowMeans(x)
       }
     }
     matrix_processed <- switch(
       EXPR = method,
       "raw" = {
-        matrix
+        x
       },
       "fc" = {
-        matrix / row_means
+        x / row_means
       },
       "zscore" = {
-        Matrix::t(scale(Matrix::t(matrix), ...))
+        Matrix::t(scale(Matrix::t(x), ...))
       },
       "log2fc" = {
-        log2(matrix / row_means)
+        log2(x / row_means)
       },
       "log1p" = {
-        log1p(matrix)
+        log1p(x)
       }
     )
   }
 
-  if (!identical(dim(matrix_processed), dim(matrix))) {
+  if (!identical(dim(matrix_processed), dim(x))) {
     log_message(
       "The dimensions of the matrix are changed after processing",
       message_type = "error"

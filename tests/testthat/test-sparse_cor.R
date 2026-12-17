@@ -111,7 +111,7 @@ test_that("sparse_cor enforces working and output limits", {
 
 test_that("correlation cleaning maps infinities to zero", {
   input <- matrix(c(Inf, -Inf, NA, 0.5), nrow = 2)
-  result <- .clean_cor_block(
+  result <- clean_cor_block(
     input,
     allow_neg = TRUE,
     remove_na = FALSE,
@@ -129,5 +129,14 @@ test_that("pearson_correlation exposes its dense memory boundary", {
   expect_error(
     pearson_correlation(m, max_dense_bytes = 1),
     "Estimated dense output"
+  )
+})
+
+test_that("dense rank correlation memory budget includes the p x p output matrix when y is NULL", {
+  m <- simulate_sparse_matrix(4, 20, sparsity = 0.5)
+  # 4 * 8 * (4 * 20) = 2560 bytes for input alone, 4 * 8 * (4 * 20 + 20 * 20) = 15360 bytes with output
+  expect_error(
+    sparse_cor(m, method = "spearman", max_dense_bytes = 4096),
+    "max_dense_bytes"
   )
 })

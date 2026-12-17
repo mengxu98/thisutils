@@ -16,8 +16,16 @@ add_pkg_file <- function(
   use_figlet = TRUE,
   figlet_font = "Slant",
   colors = c(
-    "red", "yellow", "green", "magenta", "cyan",
-    "yellow", "green", "white", "magenta", "cyan"
+    "red",
+    "yellow",
+    "green",
+    "magenta",
+    "cyan",
+    "yellow",
+    "green",
+    "white",
+    "magenta",
+    "cyan"
   ),
   verbose = TRUE
 ) {
@@ -99,16 +107,11 @@ add_pkg_file <- function(
   }
 
   if (is.null(ascii_lines)) {
+    border <- paste0("  ", strrep("*", nchar(pkg_name) + 4L))
     ascii_lines <- c(
-      paste0(
-        "  ", paste0(rep("*", nchar(pkg_name) + 4))
-      ),
-      paste0(
-        "  * ", pkg_name, " *"
-      ),
-      paste0(
-        "  ", paste0(rep("*", nchar(pkg_name) + 4))
-      )
+      border,
+      paste0("  * ", pkg_name, " *"),
+      border
     )
   }
 
@@ -124,9 +127,7 @@ add_pkg_file <- function(
     src_exist = dir.exists("src")
   )
 
-  output_file <- file.path(
-    paste0("R/", pkg_name, "-package.R")
-  )
+  output_file <- file.path("R", paste0(pkg_name, "-package.R"))
   writeLines(file_content, output_file)
   log_message(
     "Written to {.file {output_file}}",
@@ -165,7 +166,7 @@ generate_content <- function(
 
   use_dynlib_line <- if (src_exist) {
     c(
-      paste0("#' @useDynLib ", pkg_name),
+      paste0("#' @useDynLib ", pkg_name, ", .registration = TRUE"),
       "#'"
     )
   } else {
@@ -182,7 +183,11 @@ generate_content <- function(
     paste0("#' ", pkg_description),
     "#'",
     paste0(
-      "#' @author ", author_name, " (Maintainer), \\email{", author_email, "}"
+      "#' @author ",
+      author_name,
+      " (Maintainer), \\email{",
+      author_email,
+      "}"
     ),
     "#'",
     paste0("#' @source \\url{", github_url, "}"),
@@ -196,7 +201,9 @@ generate_content <- function(
     "#'",
     "#' @description",
     paste0(
-      "#' The ", pkg_name, " logo, using ASCII or Unicode characters"
+      "#' The ",
+      pkg_name,
+      " logo, using ASCII or Unicode characters"
     ),
     "#' Use [cli::ansi_strip] to get rid of the colors.",
     "#'",
@@ -206,7 +213,9 @@ generate_content <- function(
     "#'",
     "#' @return",
     paste0(
-      "#' A character vector with class `", tolower(pkg_name), "_logo`."
+      "#' A character vector with class `",
+      tolower(pkg_name),
+      "_logo`."
     ),
     "#'",
     "#' @references",
@@ -221,7 +230,9 @@ generate_content <- function(
     ),
     "  logo <- c(",
     paste0(
-      "    \"", ascii_with_numbers, "\""
+      "    \"",
+      ascii_with_numbers,
+      "\""
     ),
     "  )",
     "",
@@ -234,7 +245,9 @@ generate_content <- function(
     "  )",
     "",
     paste0(
-      "  for (i in 0:", length(colors) - 1, ") {"
+      "  for (i in 0:",
+      length(colors) - 1,
+      ") {"
     ),
     "    pat <- paste0(\"\\\\b\", i, \"\\\\b\")",
     "    logo <- sub(pat, col_hexa[[i + 1]], logo)",
@@ -243,7 +256,9 @@ generate_content <- function(
     "  structure(",
     "    cli::col_blue(logo),",
     paste0(
-      "    class = \"", tolower(pkg_name), "_logo\""
+      "    class = \"",
+      tolower(pkg_name),
+      "_logo\""
     ),
     "  )",
     "}",
@@ -256,18 +271,25 @@ generate_content <- function(
     "#' @return Print the ASCII logo",
     "#'",
     paste0(
-      "#' @method print ", tolower(pkg_name), "_logo"
+      "#' @method print ",
+      tolower(pkg_name),
+      "_logo"
     ),
     "#'",
     "#' @export",
     paste0(
-      "print.", tolower(pkg_name), "_logo <- function(x, ...) {"
+      "print.",
+      tolower(pkg_name),
+      "_logo <- function(x, ...) {"
     ),
     "  cat(x, ..., sep = \"\\n\")",
     "  invisible(x)",
     "}",
     "",
     ".onAttach <- function(libname, pkgname) {",
+    "  if (!interactive()) {",
+    "    return(invisible())",
+    "  }",
     "  verbose <- thisutils::get_verbose()",
     "  if (isTRUE(verbose)) {",
     "    version <- utils::packageVersion(pkgname)",
@@ -287,7 +309,8 @@ generate_content <- function(
     "      \"\\n\",",
     paste0(
       "      cli::col_grey(\"  suppressPackageStartupMessages(library(",
-      pkg_name, "))\"),"
+      pkg_name,
+      "))\"),"
     ),
     "      \"\\n\",",
     paste0(
@@ -299,7 +322,8 @@ generate_content <- function(
     "",
     paste0(
       "    packageStartupMessage(",
-      tolower(pkg_name), "_logo())"
+      tolower(pkg_name),
+      "_logo())"
     ),
     "    packageStartupMessage(msg)",
     "  }",
@@ -317,7 +341,9 @@ generate_hexa <- function(
 
   code <- c(
     paste0(
-      "  hexa <- c(", paste0("\"", symbols, "\"", collapse = ", "), ")"
+      "  hexa <- c(",
+      paste0("\"", symbols, "\"", collapse = ", "),
+      ")"
     ),
     "  if (unicode) {",
     "    hexa <- c(\"*\" = \"\\u2b22\", \"o\" = \"\\u2b21\", \".\" = \".\")[hexa]",
@@ -327,14 +353,19 @@ generate_hexa <- function(
     paste0(
       "    ",
       paste0(
-        "\"", colors[1:(num_colors / 2)], "\"",
+        "\"",
+        colors[1:(num_colors / 2)],
+        "\"",
         collapse = ", "
-      ), ","
+      ),
+      ","
     ),
     paste0(
       "    ",
       paste0(
-        "\"", colors[(num_colors / 2 + 1):num_colors], "\"",
+        "\"",
+        colors[(num_colors / 2 + 1):num_colors],
+        "\"",
         collapse = ", "
       )
     ),
@@ -371,7 +402,8 @@ read_description <- function(
   package_name <- if (package_match != -1) {
     trimws(
       sub(
-        "Package:\\s*", "",
+        "Package:\\s*",
+        "",
         regmatches(desc_content, package_match)
       )
     )
@@ -387,7 +419,9 @@ read_description <- function(
   title <- if (title_match != -1) {
     trimws(
       sub(
-        "Title:\\s*", "", regmatches(desc_content, title_match)
+        "Title:\\s*",
+        "",
+        regmatches(desc_content, title_match)
       )
     )
   } else {
@@ -402,7 +436,8 @@ read_description <- function(
   description <- if (desc_match != -1) {
     trimws(
       sub(
-        "Description:\\s*", "",
+        "Description:\\s*",
+        "",
         regmatches(desc_content, desc_match)
       )
     )
@@ -454,16 +489,19 @@ read_description <- function(
 
     if (maintainer_match != -1) {
       maintainer_text <- regmatches(
-        desc_content, maintainer_match
+        desc_content,
+        maintainer_match
       )
       author_name <- trimws(
         sub(
-          "Maintainer:\\s*([^<]+)<.*", "\\1",
+          "Maintainer:\\s*([^<]+)<.*",
+          "\\1",
           maintainer_text
         )
       )
       author_email <- sub(
-        ".*<([^>]+)>.*", "\\1",
+        ".*<([^>]+)>.*",
+        "\\1",
         maintainer_text
       )
     } else {
@@ -549,19 +587,22 @@ check_dependencies <- function(desc_file, verbose) {
   imports_names <- sapply(imports_packages, `[[`, "name")
   has_cli <- "cli" %in% imports_names
 
-  modified <- FALSE
-
-  if (!has_cli) {
+  if (has_cli) {
     log_message(
-      "Adding {.pkg cli} dependency to {.file {desc_file}}",
+      "{.pkg cli} already present in {.file {desc_file}}",
       verbose = verbose
     )
-    imports_packages <- c(
-      imports_packages,
-      list(list(name = "cli", full = "cli"))
-    )
-    modified <- TRUE
+    return(invisible(NULL))
   }
+
+  log_message(
+    "Adding {.pkg cli} dependency to {.file {desc_file}}",
+    verbose = verbose
+  )
+  imports_packages <- c(
+    imports_packages,
+    list(list(name = "cli", full = "cli"))
+  )
 
   imports_lines <- format_packages(imports_packages)
   new_imports <- c("Imports:", imports_lines)
@@ -589,7 +630,11 @@ check_dependencies <- function(desc_file, verbose) {
     if (suggests_rel_start <= length(after_imports)) {
       if (suggests_rel_end < length(after_imports)) {
         after_imports <- c(
-          if (suggests_rel_start > 1) after_imports[1:(suggests_rel_start - 1)] else character(0),
+          if (suggests_rel_start > 1) {
+            after_imports[1:(suggests_rel_start - 1)]
+          } else {
+            character(0)
+          },
           after_imports[(suggests_rel_end + 1):length(after_imports)]
         )
       } else {
@@ -612,22 +657,12 @@ check_dependencies <- function(desc_file, verbose) {
   }
 
   new_content <- c(new_content, after_imports)
-  desc_content <- new_content
-
-  writeLines(desc_content, desc_file)
-
-  if (modified) {
-    log_message(
-      "Successfully added {.pkg cli} and sorted dependencies in {.file {desc_file}}",
-      message_type = "success",
-      verbose = verbose
-    )
-  } else {
-    log_message(
-      "{.pkg cli} already present, dependencies sorted in {.file {desc_file}}",
-      verbose = verbose
-    )
-  }
+  writeLines(new_content, desc_file)
+  log_message(
+    "Successfully added {.pkg cli} and sorted dependencies in {.file {desc_file}}",
+    message_type = "success",
+    verbose = verbose
+  )
 }
 
 check_pkgdown <- function(pkgdown_file, pkg_name, verbose) {
@@ -656,7 +691,10 @@ check_pkgdown <- function(pkgdown_file, pkg_name, verbose) {
   reference_end <- length(pkgdown_content)
   if (reference_start < length(pkgdown_content)) {
     for (i in (reference_start + 1):length(pkgdown_content)) {
-      if (grepl("^[A-Za-z]", pkgdown_content[i]) && !grepl("^\\s", pkgdown_content[i])) {
+      if (
+        grepl("^[A-Za-z]", pkgdown_content[i]) &&
+          !grepl("^\\s", pkgdown_content[i])
+      ) {
         reference_end <- i - 1
         break
       }
@@ -696,7 +734,8 @@ check_pkgdown <- function(pkgdown_file, pkg_name, verbose) {
     subtitle_global <- reference_start + subtitle_in_ref[1]
 
     next_subtitle_in_ref <- which(
-      grepl("^- subtitle:", ref_lines) & (seq_along(ref_lines) > subtitle_in_ref[1])
+      grepl("^- subtitle:", ref_lines) &
+        (seq_along(ref_lines) > subtitle_in_ref[1])
     )
     block_end <- if (length(next_subtitle_in_ref) > 0) {
       reference_start + next_subtitle_in_ref[1] - 1
@@ -724,7 +763,10 @@ check_pkgdown <- function(pkgdown_file, pkg_name, verbose) {
 
       item_start <- contents_global + 1
       item_end <- contents_global
-      while (item_end + 1 <= block_end && grepl("^  - ", pkgdown_content[item_end + 1])) {
+      while (
+        item_end + 1 <= block_end &&
+          grepl("^  - ", pkgdown_content[item_end + 1])
+      ) {
         item_end <- item_end + 1
       }
 

@@ -15,3 +15,6 @@ Sparsity of matrix.
 \description{
 Check sparsity of matrix
 }
+\examples{
+check_sparsity(matrix(c(0, 0, 1, 0), nrow = 2))
+}

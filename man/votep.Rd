@@ -11,6 +11,10 @@ votep(p, alpha = 0.5)
 
 \item{alpha}{The significance level.}
 }
+\value{
+A list with combined P-value \code{p}, positive vote count \code{pos}, negative
+vote count \code{neg}, \code{alpha}, and valid input P-values \code{validp}.
+}
 \description{
 Vote P-value
 }
@@ -18,4 +22,11 @@ Vote P-value
 p <- c(0.01, 0.02, 0.03, 0.04, 0.05)
 votep(p)
 votep(p, alpha = 0.01)
+}
+\references{
+Becker, B. J. (1994). Combining significance levels. In \emph{The Handbook of
+Research Synthesis} (pp. 215-230). Russell Sage Foundation.
+
+Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
+\url{https://CRAN.R-project.org/package=metap}
 }
