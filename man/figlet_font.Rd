@@ -7,11 +7,14 @@
 figlet_font(font)
 }
 \arguments{
-\item{font}{Path or name of the font to load}
+\item{font}{Path or name of the font to load.}
 }
 \value{
-A `figlet_font` object for use with [figlet]
+A \code{figlet_font} object for use with \code{\link[=figlet]{figlet()}}.
 }
 \description{
 Get a figlet font
+}
+\examples{
+figlet_font("Slant")
 }

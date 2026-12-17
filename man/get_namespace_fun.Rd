@@ -12,8 +12,12 @@ get_namespace_fun(pkg, fun)
 \item{fun}{The name of the function.}
 }
 \value{
-Function.
+Function object, or \code{NULL} if not found in the namespace.
 }
 \description{
 Get a function from a namespace
+}
+\examples{
+fn <- get_namespace_fun("base", "mean")
+fn(1:5)
 }

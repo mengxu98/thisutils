@@ -12,3 +12,6 @@ A logical value.
 \description{
 Check if the operating system is macOS
 }
+\examples{
+is_osx()
+}

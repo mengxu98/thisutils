@@ -12,3 +12,6 @@ A logical value.
 \description{
 Check CI environment
 }
+\examples{
+check_ci_env()
+}

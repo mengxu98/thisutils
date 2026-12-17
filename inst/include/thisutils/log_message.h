@@ -125,13 +125,12 @@ inline SEXP log_message_impl(
   const std::string msg = build_log_message(parts);
 
   if (message_type == "error") {
-    Rcpp::stop(msg.c_str());
+    Rcpp::stop("%s", msg.c_str());
   }
 
-  if (!log_message_verbose(verbose_supplied, verbose)) {
-    if (message_type == "ask") {
-      return Rcpp::LogicalVector(R_NaInt);
-    }
+  const bool is_verbose = log_message_verbose(verbose_supplied, verbose);
+
+  if (!is_verbose && message_type != "warning" && message_type != "ask") {
     return R_NilValue;
   }
 
@@ -145,10 +144,17 @@ inline SEXP log_message_impl(
     Rcpp::Rcerr << prefix << log_message_symbol("ask") << msg << "\n";
     Rcpp::Function ask_yes_no = Rcpp::Function(
         "askYesNo", Rcpp::Environment::namespace_env("utils"));
-    return ask_yes_no(msg);
+    return ask_yes_no("");
   }
 
-  Rcpp::Rcerr << prefix << log_message_symbol(message_type) << msg << "\n";
+  if (is_verbose) {
+    Rcpp::Rcerr << prefix << log_message_symbol(message_type) << msg << "\n";
+  }
+
+  if (message_type == "warning") {
+    Rf_warningcall(R_NilValue, "%s", msg.c_str());
+  }
+
   return R_NilValue;
 }
 

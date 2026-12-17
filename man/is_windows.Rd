@@ -12,3 +12,6 @@ A logical value.
 \description{
 Check if the operating system is Windows
 }
+\examples{
+is_windows()
+}

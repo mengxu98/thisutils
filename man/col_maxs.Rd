@@ -4,12 +4,12 @@
 \alias{col_maxs}
 \title{Column maxima}
 \usage{
-col_maxs(x, na.rm = TRUE)
+col_maxs(x, na_rm = TRUE)
 }
 \arguments{
 \item{x}{A dense or sparse matrix.}
 
-\item{na.rm}{Whether to ignore `NA` values.}
+\item{na_rm}{Whether to ignore `NA` values.}
 }
 \value{
 A numeric vector of column maxima. Implicit sparse zeros are

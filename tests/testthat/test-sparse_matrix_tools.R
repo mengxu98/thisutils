@@ -120,11 +120,13 @@ test_that("aggregate_matrix and fast_aggregate collapse rows by group", {
 })
 
 test_that("column group sums preserve order, missing values and matrix storage", {
-  x <- matrix(c(1, NA, 0, 4, -2, 5), nrow = 2,
+  x <- matrix(c(1, NA, 0, 4, -2, 5),
+    nrow = 2,
     dimnames = list(c("first", "second"), c("x", "y", "z"))
   )
   groups <- factor(c("b", "a", "b"), levels = c("a", "b", "unused"))
-  expected <- matrix(c(-1, NA, 0, 4), nrow = 2,
+  expected <- matrix(c(-1, NA, 0, 4),
+    nrow = 2,
     dimnames = list(rownames(x), c("b", "a"))
   )
   dense <- sum_columns_by_group(x, groups)
@@ -143,8 +145,8 @@ test_that("column group sums preserve order, missing values and matrix storage",
 test_that("sparse maxima preserve missing values and structured storage", {
   dense <- matrix(c(NA, 0, -2, -3), 2)
   sparse <- Matrix::Matrix(dense, sparse = TRUE)
-  expect_equal(col_maxs(sparse, na.rm = FALSE), apply(dense, 2, max, na.rm = FALSE))
-  expect_equal(row_maxs(sparse, na.rm = FALSE), apply(dense, 1, max, na.rm = FALSE))
+  expect_equal(col_maxs(sparse, na_rm = FALSE), apply(dense, 2, max, na.rm = FALSE))
+  expect_equal(row_maxs(sparse, na_rm = FALSE), apply(dense, 1, max, na.rm = FALSE))
 
   dense <- matrix(c(-1, -2, -2, -3), 2)
   symmetric <- Matrix::forceSymmetric(Matrix::Matrix(dense, sparse = TRUE))

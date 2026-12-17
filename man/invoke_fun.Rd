@@ -11,11 +11,14 @@ invoke_fun(.fn, .args = list(), ..., .env = rlang::caller_env())
 
 \item{.args}{A list or pairlist of argument values, or NULL.}
 
-\item{...}{Other arguments passed to the function.}
+\item{...}{Additional parameters to other functions.}
 
 \item{.env}{Evaluation environment for calls without arguments, or the parent
 of the temporary argument environment for calls with arguments. Captured
 expressions and caller-frame side effects use that temporary environment.}
+}
+\value{
+The result of evaluating \code{.fn} with \code{.args} and \code{...}.
 }
 \description{
 Invoke a function with a list of arguments

@@ -11,8 +11,12 @@ remove_r(packages, lib = .libPaths()[1], verbose = TRUE)
 
 \item{lib}{The location of the library directories where to remove the packages.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Warnings still signal and errors still stop when \code{FALSE}.}
+}
+\value{
+Named list of logical values indicating whether each package is absent after removal.
 }
 \description{
 Check and remove R packages

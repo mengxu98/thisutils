@@ -9,8 +9,8 @@ download(
   destfile,
   methods = c("auto", "wget", "libcurl", "curl", "wininet", "internal"),
   quiet = FALSE,
-  ...,
-  max_tries = 2
+  max_tries = 2,
+  ...
 )
 }
 \arguments{
@@ -29,10 +29,13 @@ Default is \code{"auto"}, which means to try different download methods.}
 \item{quiet}{If \code{TRUE}, suppress status messages (if any), and
     the progress bar.}
 
-\item{...}{Other arguments passed to \link[utils:download.file]{utils::download.file}.}
-
 \item{max_tries}{Number of tries for each download method.
 Default is \code{2}.}
+
+\item{...}{Additional parameters to other functions.}
+}
+\value{
+\code{NULL}, invisibly, when the download succeeds.
 }
 \description{
 Download file from the Internet

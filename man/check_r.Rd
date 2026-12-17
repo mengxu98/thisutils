@@ -47,15 +47,16 @@ Default is \code{FALSE}.}
 \item{cores}{Number of workers used by \code{\link[pak:pkg_install]{pak::pkg_install()}}. Use \code{NULL}
 (the default) to let pak select its worker count automatically.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Warnings still signal and errors still stop when \code{FALSE}.}
 
 \item{strict}{Whether to stop with an error naming the packages that are
 still unavailable after the check (and installation, when \code{install = TRUE}).
 Use it before code that needs the packages. Default is \code{FALSE}.}
 }
 \value{
-Package installation status.
+Named list of logical values indicating package availability.
 }
 \description{
 Check and install R packages
