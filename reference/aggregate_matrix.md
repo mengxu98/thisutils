@@ -17,12 +17,12 @@ aggregate_matrix(x, groups = NULL, fun = "mean")
 - groups:
 
   A character vector with the groups to aggregate over. Length must be
-  \`nrow(x)\` or \`1\`.
+  `nrow(x)` or `1`.
 
 - fun:
 
-  Summary applied to each group: \`"mean"\`, \`"sum"\`, \`"count"\`,
-  \`"max"\`, \`"min"\`, or a function.
+  Summary applied to each group: `"mean"`, `"sum"`, `"count"`, `"max"`,
+  `"min"`, or a function.
 
 ## Value
 

@@ -72,30 +72,15 @@ Classes with support proportion \(&lt;=\) this value contribute to the
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with the following components:</p><dl><dt>accuracy</dt>
-<dd><p>Overall accuracy (scalar).</p></dd>
-
-<dt>macro_f1</dt>
-<dd><p>Macro-averaged F1 score (scalar).</p></dd>
-
-<dt>purity</dt>
-<dd><p>Cluster purity (scalar).</p></dd>
-
-<dt>nmi</dt>
-<dd><p>Normalized Mutual Information (scalar).</p></dd>
-
-<dt>ari</dt>
-<dd><p>Adjusted Rand Index (scalar).</p></dd>
-
-<dt>rare_recall</dt>
-<dd><p>Mean recall on rare classes (scalar, or <code>NA</code> if no rare classes).</p></dd>
-
-<dt>class_table</dt>
-<dd><p>A data frame of per-class precision, recall, F1,
-and support.</p></dd>
-
-
-</dl></div>
+    <p>A list with the following components:</p><ul><li><p><code>accuracy</code> Overall accuracy (scalar).</p></li>
+<li><p><code>macro_f1</code> Macro-averaged F1 score (scalar).</p></li>
+<li><p><code>purity</code> Cluster purity (scalar).</p></li>
+<li><p><code>nmi</code> Normalized Mutual Information (scalar).</p></li>
+<li><p><code>ari</code> Adjusted Rand Index (scalar).</p></li>
+<li><p><code>rare_recall</code> Mean recall on rare classes (scalar, or <code>NA</code> if no rare classes).</p></li>
+<li><p><code>class_table</code> A data frame of per-class precision, recall, F1,
+and support.</p></li>
+</ul></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

@@ -45,7 +45,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_pkg_status</span><span class="op">(</span><span class="va">pkg</span>, version <span class="op">=</span> <span class="cn">NULL</span>, lib <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/libPaths.html" class="external-link">.libPaths</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_pkg_status</span><span class="op">(</span><span class="va">pkg</span>, version <span class="op">=</span> <span class="cn">NULL</span>, lib <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/libPaths.html" class="external-link">.libPaths</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -53,20 +53,21 @@
 
 
 <dl><dt id="arg-pkg">pkg<a class="anchor" aria-label="anchor" href="#arg-pkg"></a></dt>
-<dd><p>Package name.</p></dd>
+<dd><p>A single package name.</p></dd>
 
 
 <dt id="arg-version">version<a class="anchor" aria-label="anchor" href="#arg-version"></a></dt>
-<dd><p>Package version to check. If <code>NULL</code>, only checks if the package is installed.</p></dd>
+<dd><p>Exact version to match, or <code>NULL</code> to check only for installation.</p></dd>
 
 
 <dt id="arg-lib">lib<a class="anchor" aria-label="anchor" href="#arg-lib"></a></dt>
-<dd><p>The location of the library directories where to install the packages.</p></dd>
+<dd><p>Library directories in search order. By default, all directories
+in <code><a href="https://rdrr.io/r/base/libPaths.html" class="external-link">.libPaths()</a></code> are searched. Only the first installation of <code>pkg</code> counts.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>TRUE</code> if the package is installed with the specified version, <code>FALSE</code> otherwise.</p>
+    <p><code>TRUE</code> if the first installation satisfies the request, otherwise <code>FALSE</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

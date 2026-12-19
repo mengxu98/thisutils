@@ -20,8 +20,7 @@ capitalize(x, force_tolower = FALSE)
 
 ## Value
 
-A character vector with capitalized entries, or \`NULL\` if \`x\` is
-\`NULL\`.
+A character vector with capitalized entries, or `NULL` if `x` is `NULL`.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-# Split indices.
+# Split indices
 
 An optimised version of split for the special case of splitting row
 indices into groups.
@@ -17,9 +17,8 @@ split_indices(group, n = 0L)
 
 - n:
 
-  The largest integer (may not appear in index). This is hint: if the
-  largest value of `group` is bigger than `n`, the output will silently
-  expand.
+  Minimum number of groups. If `max(group)` exceeds `n`, the result
+  expands to include all groups.
 
 ## Value
 

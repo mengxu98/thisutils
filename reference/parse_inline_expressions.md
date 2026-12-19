@@ -1,8 +1,8 @@
 # Parse inline expressions
 
-Parse \`\` inline expressions and evaluate them in the current
-environment, while preserving outer formatting markers like \`{.val
-...}\`.
+Parse [`{}`](https://rdrr.io/r/base/Paren.html) inline expressions and
+evaluate them in the current environment, while preserving outer
+formatting markers like `{.val ...}`.
 
 ## Usage
 
@@ -49,5 +49,5 @@ name
 #> [1] "{.pkg testing}"
 
 log_message(name)
-#> ℹ [2026-12-17 14:21:14] testing
+#> ℹ [2026-12-19 08:37:28] testing
 ```

@@ -22,7 +22,7 @@ pearson_correlation(x, y = NULL, max_dense_bytes = Inf)
 - max_dense_bytes:
 
   Maximum estimated bytes allowed for the dense covariance, correlation,
-  and cross-product matrices. The default is \`Inf\` for backward
+  and cross-product matrices. The default is `Inf` for backward
   compatibility. Supply a finite value to enable the guard.
 
 ## Value
@@ -33,8 +33,9 @@ A list with covariance and correlation matrices.
 
 This lower-level helper deliberately returns dense covariance and
 correlation matrices and therefore requires memory proportional to
-\`ncol(x) \* ncol(y)\`. Prefer \[sparse_cor()\] when a sparse, blockwise
-result is sufficient.
+`ncol(x) * ncol(y)`. Prefer
+[`sparse_cor()`](https://mengxu98.github.io/thisutils/reference/sparse_cor.md)
+when a sparse, blockwise result is sufficient.
 
 ## Examples
 

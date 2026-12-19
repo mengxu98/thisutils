@@ -51,13 +51,9 @@ sparse_topk(
 
 A list with two components:
 
-- idx:
+- `idx` Integer matrix of 1-based indices into the opposite dimension.
 
-  Integer matrix of 1-based indices into the opposite dimension.
-
-- value:
-
-  Numeric matrix of corresponding values.
+- `value` Numeric matrix of corresponding values.
 
 Both matrices have `ncol(x)` rows when `by = "col"` and `nrow(x)` rows
 when `by = "row"`.

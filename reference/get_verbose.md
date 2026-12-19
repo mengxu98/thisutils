@@ -1,8 +1,7 @@
 # Get the verbose option
 
-Resolve \`options(log_message.verbose)\`. An explicit \`verbose\`
-argument wins. Otherwise the option is used, and the default is
-\`TRUE\`.
+Resolve `options(log_message.verbose)`. An explicit `verbose` argument
+wins. Otherwise the option is used, and the default is `TRUE`.
 
 ## Usage
 
@@ -14,8 +13,8 @@ get_verbose(verbose = NULL)
 
 - verbose:
 
-  The verbose option. Default is \`NULL\`, which means to get the
-  verbose option from the global options.
+  The verbose option. Default is `NULL`, which means to get the verbose
+  option from the global options.
 
 ## Value
 

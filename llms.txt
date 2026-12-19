@@ -198,7 +198,7 @@ for the complete API.
 - [`remove_space()`](https://mengxu98.github.io/thisutils/reference/remove_space.md)
   : Remove and normalize spaces
 - [`split_indices()`](https://mengxu98.github.io/thisutils/reference/split_indices.md)
-  : Split indices.
+  : Split indices
 - [`simulate_sparse_matrix()`](https://mengxu98.github.io/thisutils/reference/simulate_sparse_matrix.md)
   : Generate a simulated sparse matrix
 - [`sump()`](https://mengxu98.github.io/thisutils/reference/sump.md) :

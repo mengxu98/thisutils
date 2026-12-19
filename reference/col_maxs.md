@@ -16,7 +16,7 @@ col_maxs(x, na_rm = TRUE)
 
 - na_rm:
 
-  Whether to ignore \`NA\` values.
+  Whether to ignore `NA` values.
 
 ## Value
 

@@ -13,6 +13,9 @@
   - Preserve the position of the `verbose` argument in
     [`check_r()`](https://mengxu98.github.io/thisutils/reference/check_r.md).
 - **fix**:
+  - Search all configured libraries in
+    [`check_pkg_status()`](https://mengxu98.github.io/thisutils/reference/check_pkg_status.md)
+    and check exact versions against the first installation found.
   - Escape literal braces and format multiline or empty task errors
     safely in
     [`parallelize_fun()`](https://mengxu98.github.io/thisutils/reference/parallelize_fun.md)

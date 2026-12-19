@@ -13,7 +13,7 @@ fast_row_vars(x, unbiased = TRUE)
 
 - x:
 
-  A matrix or a \`Matrix\` sparse matrix.
+  A matrix or a `Matrix` sparse matrix.
 
 - unbiased:
 
@@ -23,8 +23,8 @@ fast_row_vars(x, unbiased = TRUE)
 ## Value
 
 A numeric vector of row variances. Row names are retained when
-available. Matrices with zero columns return \`NA\` for every row. A
-one-column matrix returns \`NA\` for sample variance and \`0\` for
+available. Matrices with zero columns return `NA` for every row. A
+one-column matrix returns `NA` for sample variance and `0` for
 population variance.
 
 ## Examples

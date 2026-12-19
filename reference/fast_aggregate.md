@@ -24,7 +24,7 @@ fast_aggregate(x, groupings = NULL, form = NULL, fun = "sum", ...)
 
 - fun:
 
-  Aggregation: \`"sum"\`, \`"mean"\`, or \`"count"\`.
+  Aggregation: `"sum"`, `"mean"`, or `"count"`.
 
 - ...:
 
@@ -36,7 +36,7 @@ A sparse matrix with groups in rows.
 
 ## References
 
-Adapted from the \`Matrix.utils\` sparse aggregation design:
+Adapted from the `Matrix.utils` sparse aggregation design:
 <https://github.com/cvarrichio/Matrix.utils>
 
 ## Examples

@@ -13,7 +13,7 @@ filter_nonzero_variance_features(x, features)
 
 - x:
 
-  A matrix or a \`Matrix\` sparse matrix.
+  A matrix or a `Matrix` sparse matrix.
 
 - features:
 
@@ -21,7 +21,7 @@ filter_nonzero_variance_features(x, features)
 
 ## Value
 
-\`x\` restricted to selected rows whose variance is positive.
+`x` restricted to selected rows whose variance is positive.
 
 ## Examples
 

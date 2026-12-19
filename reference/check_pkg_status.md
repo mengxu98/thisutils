@@ -5,25 +5,26 @@ Check if a package is installed with the specified version
 ## Usage
 
 ``` r
-check_pkg_status(pkg, version = NULL, lib = .libPaths()[1])
+check_pkg_status(pkg, version = NULL, lib = .libPaths())
 ```
 
 ## Arguments
 
 - pkg:
 
-  Package name.
+  A single package name.
 
 - version:
 
-  Package version to check. If `NULL`, only checks if the package is
-  installed.
+  Exact version to match, or `NULL` to check only for installation.
 
 - lib:
 
-  The location of the library directories where to install the packages.
+  Library directories in search order. By default, all directories in
+  [`.libPaths()`](https://rdrr.io/r/base/libPaths.html) are searched.
+  Only the first installation of `pkg` counts.
 
 ## Value
 
-`TRUE` if the package is installed with the specified version, `FALSE`
-otherwise.
+`TRUE` if the first installation satisfies the request, otherwise
+`FALSE`.

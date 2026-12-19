@@ -96,14 +96,9 @@ explicit <code><a href="sparse_topk_stored.html">sparse_topk_stored()</a></code>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with two components:</p><dl><dt>idx</dt>
-<dd><p>Integer matrix of 1-based indices into the opposite dimension.</p></dd>
-
-<dt>value</dt>
-<dd><p>Numeric matrix of corresponding values.</p></dd>
-
-
-</dl><p>Both matrices have <code>ncol(x)</code> rows when <code>by = "col"</code> and <code>nrow(x)</code> rows
+    <p>A list with two components:</p><ul><li><p><code>idx</code> Integer matrix of 1-based indices into the opposite dimension.</p></li>
+<li><p><code>value</code> Numeric matrix of corresponding values.</p></li>
+</ul><p>Both matrices have <code>ncol(x)</code> rows when <code>by = "col"</code> and <code>nrow(x)</code> rows
 when <code>by = "row"</code>.</p>
     </div>
 

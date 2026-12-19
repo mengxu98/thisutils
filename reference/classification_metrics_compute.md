@@ -30,33 +30,21 @@ classification_metrics_compute(predicted, truth, rare_threshold = 0.05)
 
 A list with the following components:
 
-- accuracy:
+- `accuracy` Overall accuracy (scalar).
 
-  Overall accuracy (scalar).
+- `macro_f1` Macro-averaged F1 score (scalar).
 
-- macro_f1:
+- `purity` Cluster purity (scalar).
 
-  Macro-averaged F1 score (scalar).
+- `nmi` Normalized Mutual Information (scalar).
 
-- purity:
+- `ari` Adjusted Rand Index (scalar).
 
-  Cluster purity (scalar).
+- `rare_recall` Mean recall on rare classes (scalar, or `NA` if no rare
+  classes).
 
-- nmi:
-
-  Normalized Mutual Information (scalar).
-
-- ari:
-
-  Adjusted Rand Index (scalar).
-
-- rare_recall:
-
-  Mean recall on rare classes (scalar, or `NA` if no rare classes).
-
-- class_table:
-
-  A data frame of per-class precision, recall, F1, and support.
+- `class_table` A data frame of per-class precision, recall, F1, and
+  support.
 
 ## Examples
 

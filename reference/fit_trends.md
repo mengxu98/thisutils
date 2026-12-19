@@ -97,7 +97,7 @@ values, not confidence intervals.
 
 ## References
 
-Zhuang and Ji, PreTSA, https://github.com/haotian-zhuang/PreTSA
+Zhuang and Ji, [PreTSA](https://github.com/haotian-zhuang/PreTSA)
 
 ## Examples
 

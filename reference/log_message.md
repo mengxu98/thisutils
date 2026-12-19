@@ -34,7 +34,7 @@ log_message(
 
 - ...:
 
-  The message to print.
+  Additional parameters to other functions.
 
 - expr:
 
@@ -132,9 +132,15 @@ log_message(
 
 ## Value
 
-Formated message, a logical value (`TRUE`/`FALSE`/`NA`) if
+Formatted message, a logical value (`TRUE`/`FALSE`/`NA`) if
 `message_type = "ask"`, or the evaluated result of `expr` if `expr` is
 supplied.
+
+## Details
+
+Unnamed arguments form the message. Supply all formatting controls and
+the expression to evaluate by name to keep them separate from the
+message.
 
 ## References
 
@@ -145,10 +151,10 @@ supplied.
 ``` r
 # basic usage
 log_message("Hello, ", "world!")
-#> ℹ [2026-12-17 14:21:11] Hello, world!
+#> ℹ [2026-12-19 08:37:24] Hello, world!
 
 log_message("hello, world!")
-#> ℹ [2026-12-17 14:21:11] Hello, world!
+#> ℹ [2026-12-19 08:37:24] Hello, world!
 
 log_message("Hello, world!", timestamp = FALSE)
 #> ℹ Hello, world!
@@ -157,20 +163,20 @@ log_message(
   "Hello, ", "world!",
   message_type = "success"
 )
-#> ✔ [2026-12-17 14:21:11] Hello, world!
+#> ✔ [2026-12-19 08:37:24] Hello, world!
 
 log_message(
   "Hello, world!",
   message_type = "warning"
 )
-#> ! [2026-12-17 14:21:11] Hello, world!
+#> ! [2026-12-19 08:37:24] Hello, world!
 #> Warning: Hello, world!
 
 log_message(
   "Processing data...",
   message_type = "running"
 )
-#> ◌ [2026-12-17 14:21:11] Processing data...
+#> ◌ [2026-12-19 08:37:24] Processing data...
 
 log_message(
   "Hello, ", "world!",
@@ -193,120 +199,120 @@ options(log_message.verbose = NULL)
 
 # cli inline markup
 log_message("{.arg abc} is a argument")
-#> ℹ [2026-12-17 14:21:11] `abc` is a argument
+#> ℹ [2026-12-19 08:37:24] `abc` is a argument
 
 ## 'message' can not deal with cli inline markup
 message("hello, {.code world}!")
 #> hello, {.code world}!
 
 log_message("{.val list('abc')} is a {.cls {class(list('abc'))}}")
-#> ℹ [2026-12-17 14:21:11] "list('abc')" is a <list>
+#> ℹ [2026-12-19 08:37:24] "list('abc')" is a <list>
 
 log_message("{.code lm(y ~ x)} is a code example")
-#> ℹ [2026-12-17 14:21:11] `lm(y ~ x)` is a code example
+#> ℹ [2026-12-19 08:37:24] `lm(y ~ x)` is a code example
 
 log_message("{.dt List}list('abc')")
-#> ℹ [2026-12-17 14:21:11] List: list('abc')
+#> ℹ [2026-12-19 08:37:24] List: list('abc')
 
 log_message("address: {.email example@example.com}")
-#> ℹ [2026-12-17 14:21:11] Address: example@example.com
+#> ℹ [2026-12-19 08:37:24] Address: example@example.com
 
 log_message("{.emph R} is a programming language")
-#> ℹ [2026-12-17 14:21:11] R is a programming language
+#> ℹ [2026-12-19 08:37:24] R is a programming language
 
 log_message("{.envvar R_HOME}")
-#> ℹ [2026-12-17 14:21:11] `R_HOME`
+#> ℹ [2026-12-19 08:37:24] `R_HOME`
 
 log_message("{.file log_message.R} is a file")
-#> ℹ [2026-12-17 14:21:11] log_message.R is a file
+#> ℹ [2026-12-19 08:37:24] log_message.R is a file
 
 log_message("{.fn lm} is a function")
-#> ℹ [2026-12-17 14:21:11] `lm()` is a function
+#> ℹ [2026-12-19 08:37:24] `lm()` is a function
 
 log_message("{.fun lm} is a function")
-#> ℹ [2026-12-17 14:21:11] `lm()` is a function
+#> ℹ [2026-12-19 08:37:24] `lm()` is a function
 
 log_message("{.help lm} to get help")
-#> ℹ [2026-12-17 14:21:11] `?lm()` to get help
+#> ℹ [2026-12-19 08:37:24] `?lm()` to get help
 
 log_message("... see {.help [{.fun lm}](stats::lm)} to learn more")
-#> ℹ [2026-12-17 14:21:11] ... see `lm()` (`?stats::lm()`) to learn more
+#> ℹ [2026-12-19 08:37:24] ... see `lm()` (`?stats::lm()`) to learn more
 
 log_message(
   "See the {.href [cli homepage](https://cli.r-lib.org)} for details"
 )
-#> ℹ [2026-12-17 14:21:11] See the cli homepage (<https://cli.r-lib.org>) for details
+#> ℹ [2026-12-19 08:37:24] See the cli homepage (<https://cli.r-lib.org>) for details
 
 log_message("press {.kbd ENTER}")
-#> ℹ [2026-12-17 14:21:11] Press [ENTER]
+#> ℹ [2026-12-19 08:37:24] Press [ENTER]
 
 log_message("press {.key ENTER}")
-#> ℹ [2026-12-17 14:21:11] Press [ENTER]
+#> ℹ [2026-12-19 08:37:24] Press [ENTER]
 
 log_message("URL: {.url https://cli.r-lib.org}")
-#> ℹ [2026-12-17 14:21:11] URL: <https://cli.r-lib.org>
+#> ℹ [2026-12-19 08:37:24] URL: <https://cli.r-lib.org>
 
 log_message("Some {.field field}")
-#> ℹ [2026-12-17 14:21:11] Some field
+#> ℹ [2026-12-19 08:37:24] Some field
 
 log_message("{.path /usr/bin/R} is a path")
-#> ℹ [2026-12-17 14:21:11] /usr/bin/R is a path
+#> ℹ [2026-12-19 08:37:24] /usr/bin/R is a path
 
 log_message("{.pkg cli} is a package")
-#> ℹ [2026-12-17 14:21:11] cli is a package
+#> ℹ [2026-12-19 08:37:24] cli is a package
 
 log_message("{.val object} is a variable")
-#> ℹ [2026-12-17 14:21:11] "object" is a variable
+#> ℹ [2026-12-19 08:37:24] "object" is a variable
 
 log_message("{.run Rscript log_message.R} is a runnable file")
-#> ℹ [2026-12-17 14:21:11] `Rscript log_message.R` is a runnable file
+#> ℹ [2026-12-19 08:37:24] `Rscript log_message.R` is a runnable file
 
 log_message("{.str object} is a string")
-#> ℹ [2026-12-17 14:21:11] "object" is a string
+#> ℹ [2026-12-19 08:37:24] "object" is a string
 
 log_message("{.strong abc} is a strong string")
-#> ℹ [2026-12-17 14:21:11] abc is a strong string
+#> ℹ [2026-12-19 08:37:24] abc is a strong string
 
 log_message("{.topic stats::lm} is a topic")
-#> ℹ [2026-12-17 14:21:11] `?stats::lm` is a topic
+#> ℹ [2026-12-19 08:37:24] `?stats::lm` is a topic
 
 log_message("{.vignette cli} is a vignette")
-#> ℹ [2026-12-17 14:21:11] `vignette(cli)` is a vignette
+#> ℹ [2026-12-19 08:37:24] `vignette(cli)` is a vignette
 
 
 # set indentation
 log_message("Hello, world!", level = 2)
-#> ℹ [2026-12-17 14:21:11]   Hello, world!
+#> ℹ [2026-12-19 08:37:24]   Hello, world!
 
 log_message("Hello, world!", symbol = "->")
-#> ℹ [2026-12-17 14:21:11] -> Hello, world!
+#> ℹ [2026-12-19 08:37:24] -> Hello, world!
 
 log_message(
   "Hello, world!",
   symbol = "#####",
   level = 3
 )
-#> ℹ [2026-12-17 14:21:11] ############### Hello, world!
+#> ℹ [2026-12-19 08:37:24] ############### Hello, world!
 
 # color formatting
 log_message(
   "This is a red message",
   text_color = "#ff9900"
 )
-#> ℹ [2026-12-17 14:21:11] This is a red message
+#> ℹ [2026-12-19 08:37:24] This is a red message
 
 log_message(
   "This is a message with background",
   back_color = "#EE4000"
 )
-#> ℹ [2026-12-17 14:21:11] This is a message with background
+#> ℹ [2026-12-19 08:37:24] This is a message with background
 
 log_message(
   "This is a message with both text and background",
   text_color = "white",
   back_color = "cyan"
 )
-#> ℹ [2026-12-17 14:21:11] This is a message with both text and background
+#> ℹ [2026-12-19 08:37:24] This is a message with both text and background
 
 log_message(
   "This is a message with background",
@@ -334,59 +340,59 @@ log_message(
   "Bright red text",
   text_color = "br_red"
 )
-#> ℹ [2026-12-17 14:21:11] Bright red text
+#> ℹ [2026-12-19 08:37:24] Bright red text
 
 log_message(
   "Bright background",
   back_color = "br_yellow"
 )
-#> ℹ [2026-12-17 14:21:11] Bright background
+#> ℹ [2026-12-19 08:37:24] Bright background
 
 log_message(
   "Combined grey and style",
   text_color = "grey",
   text_style = "bold"
 )
-#> ℹ [2026-12-17 14:21:11] Combined grey and style
+#> ℹ [2026-12-19 08:37:24] Combined grey and style
 
 # text style formatting
 log_message(
   "Bold message",
   text_style = "bold"
 )
-#> ℹ [2026-12-17 14:21:11] Bold message
+#> ℹ [2026-12-19 08:37:24] Bold message
 
 log_message(
   "Italic message",
   text_style = "italic"
 )
-#> ℹ [2026-12-17 14:21:11] Italic message
+#> ℹ [2026-12-19 08:37:24] Italic message
 
 log_message(
   "Underlined message",
   text_style = "underline"
 )
-#> ℹ [2026-12-17 14:21:11] Underlined message
+#> ℹ [2026-12-19 08:37:24] Underlined message
 
 log_message(
   "Combined styles",
   text_style = c("bold", "underline")
 )
-#> ℹ [2026-12-17 14:21:11] Combined styles
+#> ℹ [2026-12-19 08:37:24] Combined styles
 
 log_message(
   "Color and style",
   text_color = "blue",
   text_style = c("bold", "italic")
 )
-#> ℹ [2026-12-17 14:21:11] Color and style
+#> ℹ [2026-12-19 08:37:24] Color and style
 
 log_message(
   "Hex color and style",
   text_color = "#FF5733",
   text_style = c("bold", "underline")
 )
-#> ℹ [2026-12-17 14:21:11] Hex color and style
+#> ℹ [2026-12-19 08:37:24] Hex color and style
 
 
 # multiline message
@@ -395,16 +401,16 @@ log_message(
   multiline_indent = TRUE,
   text_style = "italic"
 )
-#> ℹ [2026-12-17 14:21:11] Line 1
-#> ℹ [2026-12-17 14:21:11] Line 2
-#> ℹ [2026-12-17 14:21:11] Line 3
+#> ℹ [2026-12-19 08:37:24] Line 1
+#> ℹ [2026-12-19 08:37:24] Line 2
+#> ℹ [2026-12-19 08:37:24] Line 3
 
 log_message(
   "Multi-line\ncolored\nmessage",
   text_color = "blue",
   text_style = "italic"
 )
-#> ℹ [2026-12-17 14:21:11] Multi-line
+#> ℹ [2026-12-19 08:37:24] Multi-line
 #> ℹ                       colored
 #> ℹ                       message
 
@@ -424,7 +430,7 @@ log_message(
   text_style = "bold",
   timestamp_style = TRUE
 )
-#> ℹ [2026-12-17 14:21:11] Multi-line message
+#> ℹ [2026-12-19 08:37:24] Multi-line message
 #> ℹ                       with timestamp styling
 
 log_message(
@@ -432,7 +438,7 @@ log_message(
   text_color = "#669999",
   text_style = c("bold", "italic")
 )
-#> ℹ [2026-12-17 14:21:11] Multi-line message
+#> ℹ [2026-12-19 08:37:24] Multi-line message
 #> ℹ                       without timestamp styling
 
 
@@ -448,7 +454,7 @@ log_message(
     " that becomes green again!"
   )
 )
-#> ℹ [2026-12-17 14:21:11] I am a green line with a blue substring that becomes green again!
+#> ℹ [2026-12-19 08:37:24] I am a green line with a blue substring that becomes green again!
 
 # cli variables
 fun <- function(x = 1) {
@@ -457,9 +463,9 @@ fun <- function(x = 1) {
   log_message("{.val {x + 1}}")
 }
 fun()
-#> ℹ [2026-12-17 14:21:11] "x"
-#> ℹ [2026-12-17 14:21:11] 1
-#> ℹ [2026-12-17 14:21:11] 2
+#> ℹ [2026-12-19 08:37:24] "x"
+#> ℹ [2026-12-19 08:37:24] 1
+#> ℹ [2026-12-19 08:37:24] 2
 
 
 # print objects directly
@@ -469,7 +475,7 @@ df <- data.frame(
   z = c(" a", "b  ", "c")
 )
 log_message("Content:\n", df)
-#> ℹ [2026-12-17 14:21:11] Content:
+#> ℹ [2026-12-19 08:37:24] Content:
 #> ℹ                         x y   z
 #> ℹ                       1 1 a   a
 #> ℹ                       2 2 b b  
@@ -498,7 +504,7 @@ log_message(
   expr = fun(),
   message_type = "running"
 )
-#> ◌ [2026-12-17 14:21:11] This is standard output
-#> ◌ [2026-12-17 14:21:11] This is a message
+#> ◌ [2026-12-19 08:37:24] This is standard output
+#> ◌ [2026-12-19 08:37:24] This is a message
 #> [1] 2
 ```

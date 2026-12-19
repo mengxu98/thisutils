@@ -20,7 +20,7 @@ collapse_sparse_rows(x, group)
 
 ## Value
 
-A sparse matrix with rows collapsed by \`group\`.
+A sparse matrix with rows collapsed by `group`.
 
 ## Examples
 

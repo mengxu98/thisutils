@@ -33,6 +33,11 @@ invoke_fun(.fn, .args = list(), ..., .env = rlang::caller_env())
 
 The result of evaluating `.fn` with `.args` and `...`.
 
+## Details
+
+Unnamed arguments after `.args` are forwarded to `.fn`. Pass `.env` by
+name.
+
 ## Examples
 
 ``` r

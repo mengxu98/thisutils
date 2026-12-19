@@ -64,7 +64,7 @@ of rows as <code>x</code>.</p></dd>
 <dt id="arg-max-dense-bytes">max_dense_bytes<a class="anchor" aria-label="anchor" href="#arg-max-dense-bytes"></a></dt>
 <dd><p>Maximum estimated bytes allowed for the dense
 covariance, correlation, and cross-product matrices. The default is
-`Inf` for backward compatibility. Supply a finite value to enable the
+<code>Inf</code> for backward compatibility. Supply a finite value to enable the
 guard.</p></dd>
 
 </dl></div>
@@ -76,7 +76,7 @@ guard.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This lower-level helper deliberately returns dense covariance and
 correlation matrices and therefore requires memory proportional to
-`ncol(x) * ncol(y)`. Prefer [sparse_cor()] when a sparse, blockwise result is
+<code>ncol(x) * ncol(y)</code>. Prefer <code><a href="sparse_cor.html">sparse_cor()</a></code> when a sparse, blockwise result is
 sufficient.</p>
     </div>
 
