@@ -1,19 +1,19 @@
 #include <Rcpp.h>
 using namespace Rcpp;
 
-//' @title Split indices.
+//' @title Split indices
 //'
 //' @description An optimised version of split for the special case of splitting row indices into groups.
 //'
+//' @md
 //' @param group Integer indices
-//' @param n The largest integer (may not appear in index).
-//' This is hint: if the largest value of \code{group} is bigger than \code{n},
-//' the output will silently expand.
+//' @param n Minimum number of groups. If `max(group)` exceeds `n`,
+//'   the result expands to include all groups.
 //'
 //' @return A list of vectors of indices.
 //'
 //' @references
-//' \url{https://github.com/hadley/plyr/blob/d57f9377eb5d56107ba3136775f2f0f005f33aa3/src/split-numeric.cpp#L20}
+//' <https://github.com/hadley/plyr/blob/d57f9377eb5d56107ba3136775f2f0f005f33aa3/src/split-numeric.cpp#L20>
 //'
 //' @export
 //' @examples

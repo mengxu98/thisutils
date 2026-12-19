@@ -15,9 +15,9 @@
 #' An object of class `figlet_text` which is a character vector with a handy print method.
 #'
 #' @references
-#' \url{https://github.com/richfitz/rfiglet},
-#' \url{https://github.com/jbkunst/figletr},
-#' \url{https://www.figlet.org/}
+#' <https://github.com/richfitz/rfiglet>,
+#' <https://github.com/jbkunst/figletr>,
+#' <https://www.figlet.org/>
 #'
 #' @export
 #'

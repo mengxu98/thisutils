@@ -10,9 +10,9 @@
 #' evaluation, consistent serial/parallel execution, structured messages, and
 #' research-package interoperability.
 #'
-#' @author Meng Xu (Maintainer), \email{mengxu98@qq.com}
+#' @author Meng Xu (Maintainer), <mengxu98@qq.com>
 #'
-#' @source \url{https://mengxu98.github.io/thisutils/}
+#' @source <https://mengxu98.github.io/thisutils/>
 #'
 #' @md
 #' @docType package
@@ -33,7 +33,7 @@
 #' A character vector with class `thisutils_logo`.
 #'
 #' @references
-#' \url{https://github.com/tidyverse/tidyverse/blob/main/R/logo.R}
+#' <https://github.com/tidyverse/tidyverse/blob/main/R/logo.R>
 #'
 #' @export
 #' @examples
@@ -78,8 +78,9 @@ thisutils_logo <- function(unicode = cli::is_utf8_output()) {
 
 #' @title Print logo
 #'
+#' @md
 #' @param x Input information.
-#' @param ... Other parameters.
+#' @param ... Additional parameters to other functions.
 #'
 #' @return Print the ASCII logo
 #'

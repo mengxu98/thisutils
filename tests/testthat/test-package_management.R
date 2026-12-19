@@ -1,9 +1,11 @@
 test_that("check_r loads each successful package from the requested library", {
   loaded <- NULL
   loaded_lib <- NULL
+  checked <- character()
 
   testthat::local_mocked_bindings(
     check_pkg_status = function(pkg, version = NULL, lib = NULL) {
+      checked <<- c(checked, pkg)
       TRUE
     },
     load_packages = function(pkgs, lib = .libPaths(), verbose = TRUE) {
@@ -23,6 +25,7 @@ test_that("check_r loads each successful package from the requested library", {
   )
 
   expect_identical(status, list(foo = TRUE, bar = TRUE))
+  expect_identical(checked, c("foo", "bar"))
   expect_identical(loaded, c("foo", "bar"))
   expect_identical(loaded_lib, unique(c(lib, .libPaths())))
 })
@@ -340,4 +343,40 @@ test_that("check_r preserves positional verbose calls", {
     check_r(package, install = FALSE, verbose = FALSE, strict = TRUE),
     "not available"
   )
+})
+
+test_that("package status respects library priority and exact versions", {
+  libs <- file.path(tempdir(), c("first-lib", "second-lib"))
+  testthat::local_mocked_bindings(
+    installed.packages = function(lib.loc, ...) {
+      versions <- c("1.0.0", "2.0.0")[match(lib.loc, libs)]
+      versions <- versions[!is.na(versions)]
+      cbind(Package = rep("example", length(versions)), Version = versions)
+    },
+    .package = "utils"
+  )
+
+  expect_true(check_pkg_status("example", "1.0.0", lib = libs))
+  expect_false(check_pkg_status("example", "2.0.0", lib = libs))
+  expect_true(check_pkg_status("example", "2.0.0", lib = rev(libs)))
+  expect_false(check_pkg_status("example", "9999.0.0", lib = libs))
+  expect_false(check_pkg_status("missing", lib = libs))
+  expect_false(check_pkg_status("example", lib = character()))
+  expect_identical(check_r("example@2.0.0", lib = libs, install = FALSE, verbose = FALSE), list(example = FALSE))
+  expect_identical(check_r("example==2.0.0", lib = rev(libs), install = FALSE, verbose = FALSE), list(example = TRUE))
+  expect_error(check_r("example@9999.0.0", lib = libs, install = FALSE, strict = TRUE), "example")
+})
+
+test_that("the default lookup finds packages outside the first library", {
+  lib <- tempfile("empty-library-")
+  dir.create(lib)
+  old <- .libPaths()
+  on.exit({
+    .libPaths(old)
+    unlink(lib, recursive = TRUE)
+  }, add = TRUE)
+  .libPaths(c(lib, old))
+  expect_false(check_pkg_status("stats", lib = lib))
+  expect_true(check_pkg_status("stats"))
+  expect_true(check_pkg_status("stats", as.character(utils::packageVersion("stats"))))
 })

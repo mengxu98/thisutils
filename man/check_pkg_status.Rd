@@ -4,17 +4,18 @@
 \alias{check_pkg_status}
 \title{Check if a package is installed with the specified version}
 \usage{
-check_pkg_status(pkg, version = NULL, lib = .libPaths()[1])
+check_pkg_status(pkg, version = NULL, lib = .libPaths())
 }
 \arguments{
-\item{pkg}{Package name.}
+\item{pkg}{A single package name.}
 
-\item{version}{Package version to check. If \code{NULL}, only checks if the package is installed.}
+\item{version}{Exact version to match, or \code{NULL} to check only for installation.}
 
-\item{lib}{The location of the library directories where to install the packages.}
+\item{lib}{Library directories in search order. By default, all directories
+in \code{\link[=.libPaths]{.libPaths()}} are searched. Only the first installation of \code{pkg} counts.}
 }
 \value{
-\code{TRUE} if the package is installed with the specified version, \code{FALSE} otherwise.
+\code{TRUE} if the first installation satisfies the request, otherwise \code{FALSE}.
 }
 \description{
 Check if a package is installed with the specified version

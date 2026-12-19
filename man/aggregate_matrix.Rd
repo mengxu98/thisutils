@@ -10,10 +10,10 @@ aggregate_matrix(x, groups = NULL, fun = "mean")
 \item{x}{A matrix.}
 
 \item{groups}{A character vector with the groups to aggregate over.
-Length must be `nrow(x)` or `1`.}
+Length must be \code{nrow(x)} or \code{1}.}
 
-\item{fun}{Summary applied to each group: `"mean"`, `"sum"`, `"count"`,
-`"max"`, `"min"`, or a function.}
+\item{fun}{Summary applied to each group: \code{"mean"}, \code{"sum"}, \code{"count"},
+\code{"max"}, \code{"min"}, or a function.}
 }
 \value{
 A sparse summary matrix with groups in rows.

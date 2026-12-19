@@ -1,12 +1,12 @@
 #' @title Print formatted message
 #'
 #' @description
-#' Integrate the message printing function with the \href{https://cli.r-lib.org}{cli} package,
+#' Integrate the message printing function with the [cli](https://cli.r-lib.org) package,
 #' and the [base::message] function.
 #' The message could be suppressed by `base::suppressMessages`.
 #'
 #' @md
-#' @param ... The message to print.
+#' @param ... Additional parameters to other functions.
 #' @param expr An optional expression to evaluate while capturing its standard output,
 #' messages, and warnings, then re-printing them with `log_message()` formatting.
 #' The evaluated result is returned invisibly unless it is visible by default.
@@ -62,13 +62,17 @@
 #' Default is `.envir`.
 #'
 #' @return
-#' Formated message, a logical value (`TRUE`/`FALSE`/`NA`) if `message_type = "ask"`,
+#' Formatted message, a logical value (`TRUE`/`FALSE`/`NA`) if `message_type = "ask"`,
 #' or the evaluated result of `expr` if `expr` is supplied.
+#'
+#' @details Unnamed arguments form the message. Supply all formatting controls
+#' and the expression to evaluate by name to keep them separate from the message.
 #'
 #' @references
 #' <https://cli.r-lib.org/articles/index.html>
 #'
 #' @export
+#'
 #' @examples
 #' # basic usage
 #' log_message("Hello, ", "world!")
@@ -520,6 +524,7 @@ log_message <- function(
 #' An explicit `verbose` argument wins. Otherwise the option is used, and the
 #' default is `TRUE`.
 #'
+#' @md
 #' @param verbose The verbose option.
 #' Default is `NULL`, which means to get the verbose option from the global options.
 #'
@@ -580,6 +585,7 @@ get_verbose <- function(verbose = NULL) {
 #' previous value. Nested `get_verbose()` calls, including compiled
 #' `log_message()` code, see the temporary value.
 #'
+#' @md
 #' @param verbose Single logical value.
 #'
 #' @return `verbose`, invisibly.
@@ -1194,7 +1200,7 @@ output_cli_message <- function(
     "warning" = cli::cli_alert_warning(message, .envir = .envir),
     "running" = cli::cli_text(
       paste0(
-        cli::make_ansi_style("orange")(cli::symbol$circle_dotted),
+        cli::make_ansi_style("#FFA400")(cli::symbol$circle_dotted),
         " ",
         message
       ),
@@ -1629,8 +1635,9 @@ check_color <- function(color) {
 #'
 #' @description
 #' Parse `{}` inline expressions and evaluate them in the current environment,
-#' while preserving outer formatting markers like `\{.val ...\}`.
+#' while preserving outer formatting markers like `{.val ...}`.
 #'
+#' @md
 #' @param text A character string containing inline expressions to parse.
 #' @param env Environment in which to evaluate expressions.
 #' Defaults to the calling environment.

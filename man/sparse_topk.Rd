@@ -32,10 +32,11 @@ explicit \code{\link[=sparse_topk_stored]{sparse_topk_stored()}}.}
 }
 \value{
 A list with two components:
-\describe{
-\item{idx}{Integer matrix of 1-based indices into the opposite dimension.}
-\item{value}{Numeric matrix of corresponding values.}
+\itemize{
+\item \code{idx} Integer matrix of 1-based indices into the opposite dimension.
+\item \code{value} Numeric matrix of corresponding values.
 }
+
 Both matrices have \code{ncol(x)} rows when \code{by = "col"} and \code{nrow(x)} rows
 when \code{by = "row"}.
 }
