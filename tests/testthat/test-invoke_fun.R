@@ -125,3 +125,9 @@ test_that("wide calls and partially named calls preserve values", {
   f <- function(...) list(...)
   expect_identical(invoke_fun(f, named), do.call(f, named, quote = TRUE))
 })
+
+test_that("unnamed arguments are forwarded before the named evaluation environment", {
+  env <- new.env(parent = baseenv())
+  env$join <- function(a, b) paste0(a, b)
+  expect_identical(invoke_fun("join", list("left"), "right", .env = env), "leftright")
+})

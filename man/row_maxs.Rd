@@ -9,7 +9,7 @@ row_maxs(x, na_rm = TRUE)
 \arguments{
 \item{x}{A dense or sparse matrix.}
 
-\item{na_rm}{Whether to ignore `NA` values.}
+\item{na_rm}{Whether to ignore \code{NA} values.}
 }
 \value{
 A numeric vector of row maxima. Implicit sparse zeros are

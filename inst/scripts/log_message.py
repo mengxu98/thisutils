@@ -442,7 +442,7 @@ def output_cli_message(message: str, message_type: str) -> None:
         "info": "cyan",
         "success": "green",
         "warning": "yellow",
-        "running": "#FFA500",
+        "running": "#FFA400",
         "ask": "magenta",
     }.get(message_type)
     if symbol and symbol_color:

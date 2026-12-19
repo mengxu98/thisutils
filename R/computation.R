@@ -74,6 +74,7 @@ simulate_sparse_matrix <- function(
 
 #' @title Check sparsity of matrix
 #'
+#' @md
 #' @param x A matrix.
 #'
 #' @return
@@ -103,6 +104,7 @@ sum_squared_error <- function(y_true, y_pred) {
 
 #' @title Coefficient of determination (\eqn{R^2})
 #'
+#' @md
 #' @param y_true A numeric vector with ground truth values.
 #' @param y_pred A numeric vector with predicted values.
 #'
@@ -265,6 +267,7 @@ normalization <- function(
 
 #' @title Process matrix
 #'
+#' @md
 #' @param x A matrix.
 #' @param method Method to use for processing the matrix.
 #' @param ... Additional parameters to other functions.

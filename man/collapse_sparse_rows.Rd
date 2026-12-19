@@ -12,7 +12,7 @@ collapse_sparse_rows(x, group)
 \item{group}{A vector defining the output row groups.}
 }
 \value{
-A sparse matrix with rows collapsed by `group`.
+A sparse matrix with rows collapsed by \code{group}.
 }
 \description{
 Collapse sparse matrix rows by group

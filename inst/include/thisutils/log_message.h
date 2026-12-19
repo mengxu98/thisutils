@@ -92,7 +92,7 @@ inline std::string log_message_symbol(const std::string& message_type) {
   if (message_type == "info") return "\033[36mℹ\033[0m ";
   if (message_type == "success") return "\033[32m✔\033[0m ";
   if (message_type == "warning") return "\033[33m!\033[0m ";
-  if (message_type == "running") return "\033[38;2;255;165;0m◌\033[0m ";
+  if (message_type == "running") return "\033[38;2;255;164;0m◌\033[0m ";
   if (message_type == "ask") return "\033[35m?\033[0m ";
   return "";
 }

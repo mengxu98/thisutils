@@ -37,7 +37,7 @@
 #' \doi{10.1038/s41592-019-0619-0}
 #'
 #' LISI reference implementation:
-#' \url{https://github.com/immunogenomics/LISI}
+#' <https://github.com/immunogenomics/LISI>
 #'
 #' @export
 #'

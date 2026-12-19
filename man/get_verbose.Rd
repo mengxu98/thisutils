@@ -8,15 +8,15 @@ get_verbose(verbose = NULL)
 }
 \arguments{
 \item{verbose}{The verbose option.
-Default is `NULL`, which means to get the verbose option from the global options.}
+Default is \code{NULL}, which means to get the verbose option from the global options.}
 }
 \value{
 The verbose option.
 }
 \description{
-Resolve `options(log_message.verbose)`.
-An explicit `verbose` argument wins. Otherwise the option is used, and the
-default is `TRUE`.
+Resolve \code{options(log_message.verbose)}.
+An explicit \code{verbose} argument wins. Otherwise the option is used, and the
+default is \code{TRUE}.
 }
 \examples{
 get_verbose()

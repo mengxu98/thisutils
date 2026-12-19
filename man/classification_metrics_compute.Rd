@@ -18,15 +18,15 @@ Classes with support proportion \eqn{<=} this value contribute to the
 }
 \value{
 A list with the following components:
-\describe{
-\item{accuracy}{Overall accuracy (scalar).}
-\item{macro_f1}{Macro-averaged F1 score (scalar).}
-\item{purity}{Cluster purity (scalar).}
-\item{nmi}{Normalized Mutual Information (scalar).}
-\item{ari}{Adjusted Rand Index (scalar).}
-\item{rare_recall}{Mean recall on rare classes (scalar, or \code{NA} if no rare classes).}
-\item{class_table}{A data frame of per-class precision, recall, F1,
-and support.}
+\itemize{
+\item \code{accuracy} Overall accuracy (scalar).
+\item \code{macro_f1} Macro-averaged F1 score (scalar).
+\item \code{purity} Cluster purity (scalar).
+\item \code{nmi} Normalized Mutual Information (scalar).
+\item \code{ari} Adjusted Rand Index (scalar).
+\item \code{rare_recall} Mean recall on rare classes (scalar, or \code{NA} if no rare classes).
+\item \code{class_table} A data frame of per-class precision, recall, F1,
+and support.
 }
 }
 \description{

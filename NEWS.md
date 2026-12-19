@@ -10,6 +10,7 @@
   * Preserve the position of the `verbose` argument in `check_r()`.
 
 * **fix**:
+  * Search all configured libraries in `check_pkg_status()` and check exact versions against the first installation found.
   * Escape literal braces and format multiline or empty task errors safely in
     `parallelize_fun()` verbose error reporting so `cli`/`glue` never masks
     underlying worker failures with `Expecting '}'`.

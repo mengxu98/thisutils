@@ -4,6 +4,7 @@
 #' Compute sample or population variances for each row of a dense or sparse
 #' matrix without densifying sparse input.
 #'
+#' @md
 #' @param x A matrix or a `Matrix` sparse matrix.
 #' @param unbiased Whether to compute the unbiased sample variance (the
 #'   default) instead of the population variance.
@@ -91,6 +92,7 @@ fast_row_vars <- function(x, unbiased = TRUE) {
 #' Subset a matrix to selected rows and discard rows with missing or zero
 #' variance. Sparse input remains sparse.
 #'
+#' @md
 #' @param x A matrix or a `Matrix` sparse matrix.
 #' @param features Row names or indices to retain before variance filtering.
 #'

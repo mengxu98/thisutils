@@ -7,12 +7,12 @@
 filter_nonzero_variance_features(x, features)
 }
 \arguments{
-\item{x}{A matrix or a `Matrix` sparse matrix.}
+\item{x}{A matrix or a \code{Matrix} sparse matrix.}
 
 \item{features}{Row names or indices to retain before variance filtering.}
 }
 \value{
-`x` restricted to selected rows whose variance is positive.
+\code{x} restricted to selected rows whose variance is positive.
 }
 \description{
 Subset a matrix to selected rows and discard rows with missing or zero

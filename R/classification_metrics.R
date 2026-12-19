@@ -13,16 +13,15 @@
 #'   `rare_recall` metric. Default is `0.05`.
 #'
 #' @return A list with the following components:
-#' \describe{
-#'   \item{accuracy}{Overall accuracy (scalar).}
-#'   \item{macro_f1}{Macro-averaged F1 score (scalar).}
-#'   \item{purity}{Cluster purity (scalar).}
-#'   \item{nmi}{Normalized Mutual Information (scalar).}
-#'   \item{ari}{Adjusted Rand Index (scalar).}
-#'   \item{rare_recall}{Mean recall on rare classes (scalar, or `NA` if no rare classes).}
-#'   \item{class_table}{A data frame of per-class precision, recall, F1,
-#'     and support.}
-#' }
+#'
+#' - `accuracy` Overall accuracy (scalar).
+#' - `macro_f1` Macro-averaged F1 score (scalar).
+#' - `purity` Cluster purity (scalar).
+#' - `nmi` Normalized Mutual Information (scalar).
+#' - `ari` Adjusted Rand Index (scalar).
+#' - `rare_recall` Mean recall on rare classes (scalar, or `NA` if no rare classes).
+#' - `class_table` A data frame of per-class precision, recall, F1,
+#'   and support.
 #'
 #' @export
 #'
