@@ -388,7 +388,7 @@ output_cli_message() {
     info) symbol_color="cyan" ;;
     success) symbol_color="green" ;;
     warning) symbol_color="yellow" ;;
-    running) symbol_color="#FFA500" ;;
+    running) symbol_color="#FFA400" ;;
     ask) symbol_color="magenta" ;;
   esac
 

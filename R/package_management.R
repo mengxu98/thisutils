@@ -123,29 +123,16 @@ check_r <- function(
     on.exit(options(old_options), add = TRUE)
   }
 
-  needs_install <- vapply(
-    package_info,
-    function(info) {
-      check_pkg <- check_pkg_status(
-        info$name,
-        version = info$version,
-        lib = search_libs
-      )
-
-      force_update <- FALSE
-      if (check_pkg && !is.null(info$version)) {
-        current_version <- utils::packageVersion(
-          info$name,
-          lib.loc = search_libs
-        )
-        force_update <- current_version < package_version(info$version)
-      }
-      remote_matches <- check_pkg &&
-        check_r_remote_status(info, lib = search_libs)
-      !check_pkg || !remote_matches || force_update || isTRUE(force)
-    },
-    logical(1)
-  )
+  package_available <- function(info) {
+    isTRUE(check_pkg_status(
+      info$name,
+      version = info$version,
+      lib = search_libs
+    )) &&
+      check_r_remote_status(info, lib = search_libs)
+  }
+  status_list <- lapply(package_info, package_available)
+  needs_install <- !vapply(status_list, isTRUE, logical(1)) | isTRUE(force)
 
   error_details <- list()
   packages_to_install <- vapply(
@@ -181,23 +168,15 @@ check_r <- function(
       dir.create(lib, recursive = TRUE, showWarnings = FALSE)
     }
     install_packages <- function(pkgs) {
-      if (isTRUE(verbose)) {
+      run <- function() {
         pak::pkg_install(
           pkgs,
           lib = lib,
           ask = FALSE,
           dependencies = dependencies
         )
-      } else {
-        invisible(suppressMessages(
-          pak::pkg_install(
-            pkgs,
-            lib = lib,
-            ask = FALSE,
-            dependencies = dependencies
-          )
-        ))
       }
+      if (isTRUE(verbose)) run() else suppressMessages(run())
     }
     install_error <- if (is.finite(timeout)) {
       NULL
@@ -250,17 +229,8 @@ check_r <- function(
         }
       }
     }
+    status_list <- lapply(package_info, package_available)
   }
-
-  status_list <- lapply(package_info, function(info) {
-    check_pkg <- check_pkg_status(
-      info$name,
-      version = info$version,
-      lib = search_libs
-    )
-    isTRUE(check_pkg) && check_r_remote_status(info, lib = search_libs)
-  })
-  names(status_list) <- names(package_info)
 
   success <- sapply(status_list, isTRUE)
   failed <- names(status_list)[!success]
@@ -615,31 +585,27 @@ remove_r <- function(
 #' @title Check if a package is installed with the specified version
 #'
 #' @md
-#' @inheritParams check_r
-#' @param pkg Package name.
-#' @param version Package version to check. If `NULL`, only checks if the package is installed.
+#' @param pkg A single package name.
+#' @param version Exact version to match, or `NULL` to check only for installation.
+#' @param lib Library directories in search order. By default, all directories
+#'   in [.libPaths()] are searched. Only the first installation of `pkg` counts.
 #'
-#' @return `TRUE` if the package is installed with the specified version, `FALSE` otherwise.
+#' @return `TRUE` if the first installation satisfies the request, otherwise `FALSE`.
 #'
 #' @export
 check_pkg_status <- function(
   pkg,
   version = NULL,
-  lib = .libPaths()[1]
+  lib = .libPaths()
 ) {
-  installed_pkgs_info <- utils::installed.packages(lib.loc = lib)
-  installed_pkgs <- installed_pkgs_info[, "Package"]
-  installed_pkgs_version <- installed_pkgs_info[, "Version"]
-  pkg_exists <- pkg %in% installed_pkgs
-  if (is.null(version)) {
-    version_match <- TRUE
-  } else {
-    version_match <- installed_pkgs_version[installed_pkgs == pkg] == version
-  }
-
-  if (isFALSE(pkg_exists) || isFALSE(version_match)) {
+  if (!is.character(pkg) || length(pkg) != 1L || is.na(pkg) || !nzchar(pkg)) {
     return(FALSE)
   }
-
-  TRUE
+  installed <- utils::installed.packages(lib.loc = lib)
+  index <- match(pkg, installed[, "Package"])
+  if (is.na(index)) {
+    return(FALSE)
+  }
+  is.null(version) ||
+    isTRUE(installed[index, "Version"] == as.character(version))
 }

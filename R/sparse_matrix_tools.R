@@ -1,5 +1,6 @@
 #' @title Collapse sparse matrix rows by group
 #'
+#' @md
 #' @param x A sparse matrix.
 #' @param group A vector defining the output row groups.
 #'
@@ -40,15 +41,17 @@ collapse_sparse_rows <- function(x, group) {
 
 #' @title Sum matrix columns by group
 #'
+#' @md
 #' @param x A numeric matrix or a two-dimensional matrix object that supports
 #'   multiplication by a sparse Matrix.
 #' @param groups A vector of non-missing, non-empty group labels, one per
 #'   column of `x`. Labels are converted to character.
+#'
 #' @return A matrix object with one column per group in first-appearance order.
 #'   Row names are preserved. Sparse Matrix input gives sparse output, and
 #'   missing matrix values propagate within their group.
-#' @md
 #' @export
+#'
 #' @examples
 #' x <- matrix(1:6, nrow = 2)
 #' sum_columns_by_group(x, c("b", "a", "b"))
@@ -109,6 +112,7 @@ sparse_matrix_maxima <- function(x, margin = 1L, na_rm = TRUE) {
 
 #' @title Column maxima
 #'
+#' @md
 #' @param x A dense or sparse matrix.
 #' @param na_rm Whether to ignore `NA` values.
 #'
@@ -128,6 +132,7 @@ col_maxs <- function(x, na_rm = TRUE) {
 
 #' @title Row maxima
 #'
+#' @md
 #' @inheritParams col_maxs
 #'
 #' @return A numeric vector of row maxima. Implicit sparse zeros are
@@ -252,6 +257,7 @@ sparse_model_cast <- function(
 
 #' @title Fast sparse aggregation
 #'
+#' @md
 #' @param x A matrix. Dense inputs are coerced to a sparse matrix.
 #' @param groupings Group labels, recycled to a one-column data frame.
 #' @param form Optional model formula used to build the grouping design.
@@ -262,7 +268,7 @@ sparse_model_cast <- function(
 #'
 #' @references
 #' Adapted from the `Matrix.utils` sparse aggregation design:
-#' \url{https://github.com/cvarrichio/Matrix.utils}
+#' <https://github.com/cvarrichio/Matrix.utils>
 #'
 #' @export
 #'
@@ -307,6 +313,7 @@ fast_aggregate <- function(
 
 #' @title Aggregate matrix over groups
 #'
+#' @md
 #' @param x A matrix.
 #' @param groups A character vector with the groups to aggregate over.
 #' Length must be `nrow(x)` or `1`.
@@ -382,6 +389,7 @@ aggregate_matrix <- function(
 
 #' @title Sum and count positive sparse entries by column group
 #'
+#' @md
 #' @param x A `dgCMatrix` containing finite, non-negative values.
 #' @param group A vector of one-based integer codes, one per column of `x`.
 #' @param n_groups Number of output groups, including empty groups.
@@ -390,8 +398,8 @@ aggregate_matrix <- function(
 #' @return A list with dense numeric matrices `sum` and `detected`, one row
 #'   per input row and one column per group code. Input row names are preserved.
 #'   Counts omit stored and implicit zeros. An overflowing sum is `Inf`.
-#' @md
 #' @export
+#'
 #' @examples
 #' x <- Matrix::sparseMatrix(i = c(1, 2), j = c(1, 2), x = c(2, 3))
 #' sparse_group_stats(x, group = c(2L, 1L), n_groups = 2L)

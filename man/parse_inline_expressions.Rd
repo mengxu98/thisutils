@@ -16,8 +16,8 @@ Defaults to the calling environment.}
 A character string with expressions evaluated but formatting preserved.
 }
 \description{
-Parse `{}` inline expressions and evaluate them in the current environment,
-while preserving outer formatting markers like `\{.val ...\}`.
+Parse \code{{}} inline expressions and evaluate them in the current environment,
+while preserving outer formatting markers like \verb{\{.val ...\}}.
 }
 \examples{
 i <- 1

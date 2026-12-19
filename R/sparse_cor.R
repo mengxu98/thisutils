@@ -405,6 +405,7 @@ dense_rank_cor <- function(
 
 #' @title Correlation and covariance calculation for sparse matrix
 #'
+#' @md
 #' @inheritParams sparse_cor
 #' @param max_dense_bytes Maximum estimated bytes allowed for the dense
 #'   covariance, correlation, and cross-product matrices. The default is

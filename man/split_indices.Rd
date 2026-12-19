@@ -2,16 +2,15 @@
 % Please edit documentation in R/RcppExports.R
 \name{split_indices}
 \alias{split_indices}
-\title{Split indices.}
+\title{Split indices}
 \usage{
 split_indices(group, n = 0L)
 }
 \arguments{
 \item{group}{Integer indices}
 
-\item{n}{The largest integer (may not appear in index).
-This is hint: if the largest value of \code{group} is bigger than \code{n},
-the output will silently expand.}
+\item{n}{Minimum number of groups. If \code{max(group)} exceeds \code{n},
+the result expands to include all groups.}
 }
 \value{
 A list of vectors of indices.

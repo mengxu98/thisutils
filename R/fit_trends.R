@@ -27,7 +27,7 @@
 #'   GAM bounds use +/- 2 standard errors on the link scale;
 #'   PreTSA bounds equal fitted values, not confidence intervals.
 #'
-#' @references Zhuang and Ji, PreTSA, https://github.com/haotian-zhuang/PreTSA
+#' @references Zhuang and Ji, [PreTSA](https://github.com/haotian-zhuang/PreTSA)
 #' @export
 #'
 #' @examples

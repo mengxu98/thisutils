@@ -13,7 +13,7 @@ fast_aggregate(x, groupings = NULL, form = NULL, fun = "sum", ...)
 
 \item{form}{Optional model formula used to build the grouping design.}
 
-\item{fun}{Aggregation: `"sum"`, `"mean"`, or `"count"`.}
+\item{fun}{Aggregation: \code{"sum"}, \code{"mean"}, or \code{"count"}.}
 
 \item{...}{Additional parameters to other functions.}
 }
@@ -31,6 +31,6 @@ fast_aggregate(
 )
 }
 \references{
-Adapted from the `Matrix.utils` sparse aggregation design:
+Adapted from the \code{Matrix.utils} sparse aggregation design:
 \url{https://github.com/cvarrichio/Matrix.utils}
 }

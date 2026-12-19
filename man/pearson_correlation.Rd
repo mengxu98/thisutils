@@ -14,7 +14,7 @@ of rows as \code{x}.}
 
 \item{max_dense_bytes}{Maximum estimated bytes allowed for the dense
 covariance, correlation, and cross-product matrices. The default is
-`Inf` for backward compatibility. Supply a finite value to enable the
+\code{Inf} for backward compatibility. Supply a finite value to enable the
 guard.}
 }
 \value{
@@ -26,7 +26,7 @@ Correlation and covariance calculation for sparse matrix
 \details{
 This lower-level helper deliberately returns dense covariance and
 correlation matrices and therefore requires memory proportional to
-`ncol(x) * ncol(y)`. Prefer [sparse_cor()] when a sparse, blockwise result is
+\code{ncol(x) * ncol(y)}. Prefer \code{\link[=sparse_cor]{sparse_cor()}} when a sparse, blockwise result is
 sufficient.
 }
 \examples{

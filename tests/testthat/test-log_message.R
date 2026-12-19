@@ -370,3 +370,7 @@ test_that("log_message preserves original warning condition class and literal br
   expect_identical(caught$extra, 42L)
   expect_identical(conditionMessage(caught), "literal {1 + 1} warning")
 })
+
+test_that("positional message fragments stay separate from named controls", {
+  expect_message(log_message("First", " second", timestamp = FALSE), "First second")
+})

@@ -25,7 +25,7 @@ log_message(
 )
 }
 \arguments{
-\item{...}{The message to print.}
+\item{...}{Additional parameters to other functions.}
 
 \item{expr}{An optional expression to evaluate while capturing its standard output,
 messages, and warnings, then re-printing them with \code{log_message()} formatting.
@@ -97,13 +97,17 @@ Default is \link{parent.frame}.}
 Default is \code{.envir}.}
 }
 \value{
-Formated message, a logical value (\code{TRUE}/\code{FALSE}/\code{NA}) if \code{message_type = "ask"},
+Formatted message, a logical value (\code{TRUE}/\code{FALSE}/\code{NA}) if \code{message_type = "ask"},
 or the evaluated result of \code{expr} if \code{expr} is supplied.
 }
 \description{
 Integrate the message printing function with the \href{https://cli.r-lib.org}{cli} package,
 and the \link[base:message]{base::message} function.
 The message could be suppressed by \code{base::suppressMessages}.
+}
+\details{
+Unnamed arguments form the message. Supply all formatting controls
+and the expression to evaluate by name to keep them separate from the message.
 }
 \examples{
 # basic usage

@@ -7,16 +7,16 @@
 fast_row_vars(x, unbiased = TRUE)
 }
 \arguments{
-\item{x}{A matrix or a `Matrix` sparse matrix.}
+\item{x}{A matrix or a \code{Matrix} sparse matrix.}
 
 \item{unbiased}{Whether to compute the unbiased sample variance (the
 default) instead of the population variance.}
 }
 \value{
 A numeric vector of row variances. Row names are retained when
-  available. Matrices with zero columns return `NA` for every row. A
-  one-column matrix returns `NA` for sample variance and `0` for population
-  variance.
+available. Matrices with zero columns return \code{NA} for every row. A
+one-column matrix returns \code{NA} for sample variance and \code{0} for population
+variance.
 }
 \description{
 Compute sample or population variances for each row of a dense or sparse

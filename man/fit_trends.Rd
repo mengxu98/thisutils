@@ -71,5 +71,5 @@ x <- rbind(a = sin(t * 5), b = cos(t * 3))
 fit_trends(x, t, method = "pretsa")$statistics
 }
 \references{
-Zhuang and Ji, PreTSA, https://github.com/haotian-zhuang/PreTSA
+Zhuang and Ji, \href{https://github.com/haotian-zhuang/PreTSA}{PreTSA}
 }

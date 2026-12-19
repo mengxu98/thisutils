@@ -23,6 +23,9 @@ The result of evaluating \code{.fn} with \code{.args} and \code{...}.
 \description{
 Invoke a function with a list of arguments
 }
+\details{
+Unnamed arguments after \code{.args} are forwarded to \code{.fn}. Pass \code{.env} by name.
+}
 \examples{
 f <- function(x, y) {
   x + y

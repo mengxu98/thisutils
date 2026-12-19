@@ -91,6 +91,7 @@ get_namespace_fun <- function(pkg, fun) {
 #'
 #' @return The result of evaluating `.fn` with `.args` and `...`.
 #'
+#' @details Unnamed arguments after `.args` are forwarded to `.fn`. Pass `.env` by name.
 #' @export
 #'
 #' @examples
@@ -144,6 +145,7 @@ invoke_fun <- function(
 
 #' @title Capitalize the first letter of each word
 #'
+#' @md
 #' @param x A vector of character strings to be capitalized.
 #' @param force_tolower Whether to force the remaining letters to be lowercase.
 #'
@@ -511,7 +513,7 @@ download <- function(
 #' *Psychological Bulletin*, 48(2), 156-158. \doi{10.1037/h0059111}
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -588,7 +590,7 @@ wilkinsonp <- function(p, r = 1, alpha = 0.05, log_p = FALSE) {
 #' *Psychological Bulletin*, 48(2), 156-158. \doi{10.1037/h0059111}
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -617,7 +619,7 @@ maximump <- function(p, alpha = 0.05, log_p = FALSE) {
 #' Tippett, L. H. C. (1931). *The Methods of Statistics*. Williams & Norgate, London.
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -644,7 +646,7 @@ minimump <- function(p, alpha = 0.05, log_p = FALSE) {
 #' \doi{10.1080/00223980.1972.9916970}
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -698,7 +700,7 @@ meanp <- function(p) {
 #' \doi{10.1080/00223980.1972.9924813}
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -765,7 +767,7 @@ sump <- function(p) {
 #' Research Synthesis* (pp. 215-230). Russell Sage Foundation.
 #'
 #' Dewey, M. (2024). metap: Meta-Analysis of Significance Values.
-#' \url{https://CRAN.R-project.org/package=metap}
+#' <https://CRAN.R-project.org/package=metap>
 #'
 #' @export
 #'
@@ -841,6 +843,7 @@ votep <- function(p, alpha = 0.5) {
 
 #' @title Maximum depth of a list
 #'
+#' @md
 #' @param x A list.
 #' @param depth The depth of the list.
 #'
@@ -914,6 +917,7 @@ is_outlier <- function(
 
 #' @title Check CI environment
 #'
+#' @md
 #' @return
 #' A logical value.
 #'
@@ -940,6 +944,7 @@ check_ci_env <- function() {
 
 #' @title Check if the system is running on Apple Silicon
 #'
+#' @md
 #' @return
 #' A logical value.
 #'
@@ -954,6 +959,7 @@ is_apple_silicon <- function() {
 
 #' @title Check if the operating system is Linux
 #'
+#' @md
 #' @return
 #' A logical value.
 #'
@@ -967,6 +973,7 @@ is_linux <- function() {
 
 #' @title Check if the operating system is macOS
 #'
+#' @md
 #' @return
 #' A logical value.
 #'
@@ -980,6 +987,7 @@ is_osx <- function() {
 
 #' @title Check if the operating system is Windows
 #'
+#' @md
 #' @return
 #' A logical value.
 #'

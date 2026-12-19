@@ -21,10 +21,10 @@
 #'   explicit [sparse_topk_stored()].
 #'
 #' @return A list with two components:
-#' \describe{
-#'   \item{idx}{Integer matrix of 1-based indices into the opposite dimension.}
-#'   \item{value}{Numeric matrix of corresponding values.}
-#' }
+#'
+#' - `idx` Integer matrix of 1-based indices into the opposite dimension.
+#' - `value` Numeric matrix of corresponding values.
+#'
 #' Both matrices have `ncol(x)` rows when `by = "col"` and `nrow(x)` rows
 #' when `by = "row"`.
 #'
@@ -114,10 +114,10 @@ sparse_topk_stored <- function(
 #'   first). Default is `TRUE`.
 #'
 #' @return A list with two components:
-#' \describe{
-#'   \item{idx}{Integer matrix of 1-based indices into the opposite dimension.}
-#'   \item{value}{Numeric matrix of corresponding values.}
-#' }
+#'
+#' - `idx` Integer matrix of 1-based indices into the opposite dimension.
+#' - `value` Numeric matrix of corresponding values.
+#'
 #' Both matrices have `ncol(x)` rows when `by = "col"` and `nrow(x)` rows
 #' when `by = "row"`.
 #'
