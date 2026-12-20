@@ -173,7 +173,7 @@ system.time(
   cor(as_matrix(m1))
 )
 #>    user  system elapsed 
-#>   0.005   0.000   0.005 
+#>   0.007   0.000   0.006 
 
 system.time(
   sparse_cor(m1, m2)
@@ -184,5 +184,5 @@ system.time(
   cor(as_matrix(m1), as_matrix(m2))
 )
 #>    user  system elapsed 
-#>   0.010   0.000   0.009 
+#>   0.010   0.000   0.011 
 ```

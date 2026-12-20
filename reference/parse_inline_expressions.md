@@ -49,5 +49,5 @@ name
 #> [1] "{.pkg testing}"
 
 log_message(name)
-#> ℹ [2026-12-19 08:37:28] testing
+#> ℹ [2026-12-20 07:49:39] testing
 ```
