@@ -601,7 +601,33 @@ check_pkg_status <- function(
   if (!is.character(pkg) || length(pkg) != 1L || is.na(pkg) || !nzchar(pkg)) {
     return(FALSE)
   }
-  installed <- utils::installed.packages(lib.loc = lib)
+  search_libs <- normalizePath(lib, winslash = "/", mustWork = FALSE)
+  found <- find.package(pkg, lib.loc = lib, quiet = TRUE)
+  if (
+    length(found) > 0L &&
+      nzchar(found[[1L]]) &&
+      normalizePath(dirname(found[[1L]]), winslash = "/", mustWork = FALSE) %in% search_libs
+  ) {
+    if (is.null(version)) {
+      return(TRUE)
+    }
+    installed_version <- tryCatch(
+      utils::packageDescription(
+        pkg,
+        lib.loc = dirname(found[[1L]]),
+        fields = "Version"
+      ),
+      error = function(...) NA_character_
+    )
+    return(isTRUE(as.character(installed_version) == as.character(version)))
+  }
+  installed <- tryCatch(
+    utils::installed.packages(lib.loc = lib),
+    error = function(...) NULL
+  )
+  if (is.null(installed) || nrow(installed) == 0L) {
+    return(FALSE)
+  }
   index <- match(pkg, installed[, "Package"])
   if (is.na(index)) {
     return(FALSE)

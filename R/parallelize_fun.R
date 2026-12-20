@@ -1260,6 +1260,13 @@ detect_cores <- function(
     if (length(val) == 0L || is.na(val) || val < 1L) NA_integer_ else val
   }
 
+  if (is.null(num_session) && !is.null(max_threads)) {
+    mt <- suppressWarnings(as.integer(max_threads)[1L])
+    if (length(mt) == 0L || is.na(mt) || mt <= 1L) {
+      return(1L)
+    }
+  }
+
   cgroup_quota <- function() {
     if (!identical(tolower(Sys.info()[["sysname"]]), "linux")) {
       return(NA_integer_)
