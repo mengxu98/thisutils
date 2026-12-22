@@ -1,19 +1,18 @@
 # thisutils (development version)
 
-* **feat**:
-  * Add `check_r(strict = TRUE)` to stop with an install hint if a package
-    remains unavailable.
-  * Add `sum_columns_by_group()` to sum columns by group in order of first
-    appearance, preserving sparsity for sparse inputs.
+* **fix**: Search all configured libraries in `check_pkg_status()` and compare exact
+  versions against the first installation found.
+* **perf**: Skip CPU detection for `detect_cores(max_threads = 1)` when no session
+  count is supplied.
 
-* **compatibility**:
-  * Preserve the position of the `verbose` argument in `check_r()`.
+# thisutils 0.5.4
 
-* **fix**:
-  * Search all configured libraries in `check_pkg_status()` and check exact versions against the first installation found.
-  * Escape literal braces and format multiline or empty task errors safely in
-    `parallelize_fun()` verbose error reporting so `cli`/`glue` never masks
-    underlying worker failures with `Expecting '}'`.
+* **feat**: Add `check_r(strict = TRUE)` to stop with installation guidance when a
+  package is unavailable. Preserve the position of `verbose`.
+* **feat**: Add `sum_columns_by_group()` to sum columns in first-seen group order while
+  preserving sparse inputs.
+* **fix**: Preserve the original worker error when `parallelize_fun()` reports messages
+  containing braces, line breaks or empty strings.
 
 # thisutils 0.5.3
 
@@ -57,9 +56,6 @@
     `parallelize_worker_error` across locales. Propagate the original
     serialization error when the worker is alive.
 
-* **docs**:
-  * List `local_verbose` in the pkgdown reference index.
-
 # thisutils 0.5.2
 
 * **feat**:
@@ -73,13 +69,9 @@
     `aggregate_matrix()` for dense and sparse matrices. Sparse maxima treat
     implicit zeros as zero.
 
-* **performance**:
-  * Reduce per-task overhead by sharing message capture and nested-worker
-    setup within each scheduled batch.
-  * Send smaller PSOCK exports and only the assigned inputs and random-number
-    streams per batch. Use native serialization for same-host workers.
-  * Skip lifecycle logging with `verbose = FALSE`. Verbose output formats
-    the first 20 distinct error types and results retain every error object.
+* **perf**:
+  * Reduce scheduling and data transfer overhead in parallel batches. Verbose
+    output summarizes up to 20 distinct errors and results retain all errors.
 
 * **fix**:
   * Collapse vector results in `parse_inline_expressions()` to a single
@@ -112,260 +104,175 @@
     input-memory controls through `compute_lisi()`.
 
 * **fix**:
-  * Detect cancellation-prone row variance calculations and recompute only the
-    affected dense or sparse rows with a stable two-pass calculation, preserving
-    the existing fast path for ordinary inputs.
+  * Recompute unstable row variances for dense and sparse inputs.
   * Replace infinite correlations with zero when `remove_inf = TRUE`.
-  * Summarize failed structured or matrix-valued tasks by their task name or
-    shape, preventing verbose error reporting from masking the original worker
-    error.
-
-* **docs**:
-  * Document sparse semantics and memory and CPU limits. Add workflow
-    vignettes, reporting examples, and a benchmark plan.
-
-* **tests**:
-  * Verify fork worker cleanup after external interruption and cover the
-    default PSOCK backend with an in-process interrupt test.
+  * Preserve the original worker error when reporting structured or matrix inputs.
 
 # thisutils 0.4.9
 
-* **fix**:
-  * `log_message()` now emits an actual R warning for `message_type = "warning"`, so warnings are visible to `tryCatch()`, `warn = 2`, and `warning()` handlers.
+* **fix**: Signal R warnings from `log_message(message_type = "warning")` so handlers
+  and `options(warn = 2)` work.
 
 # thisutils 0.4.8
 
-* **feat**:
-  * Add `classification_metrics_compute()` plus dense and sparse column-wise
-    top-k helpers, with native C++ implementations.
-
-* **fix**:
-  * Default `check_r()` to `dependencies = NA` to install hard dependencies
-    and skip `Suggests`.
-  * Report the full `check_r()` installation error chain once per package,
-    with ANSI escape codes removed.
-  * Retry GitHub packages with `remotes` when `pak` cannot parse a malformed
-    `DESCRIPTION` file.
+* **feat**: Add `classification_metrics_compute()` and column-wise top-k selection for
+  dense and sparse matrices.
+* **fix**: Default `check_r()` to hard dependencies only. Report installation errors
+  once per package and retry with `remotes` if `pak` cannot parse GitHub package
+  metadata.
 
 # thisutils 0.4.6
 
-* **feat**:
-  * Remove `compute_simpson_index`.
+* **breaking**: Remove `compute_simpson_index()`.
 
 # thisutils 0.4.5
 
-* **feat**:
-  * Add `collapse_sparse_rows()`: collapse sparse matrix rows by group while preserving sparse output and row order.
-  * Update `compute_lisi()`: simplify nearest-neighbor backend selection by removing the `hnsw` path and using a more conservative `"auto"` strategy that prefers the package's exact backend only for very small problems.
-  * Improve `parallelize_fun()`: refactor verbose multi-core execution to collect results dynamically while preserving input order and progress reporting across uneven workloads.
-  * Improve `log_message()`: allow explicit `verbose` to override the global option and normalize captured `cli` alerts emitted inside `expr`.
-
-* **fix**:
-  * Harden `normalization()` against degenerate inputs so zero-variance or zero-sum vectors return stable values instead of `NaN`/`Inf`.
-  * Fix `matrix_to_table()` sparse `keep_zero = TRUE` handling to match dense output more reliably and make equal-magnitude sorting deterministic.
-  * Fix `table_to_matrix()` to aggregate duplicate row/column coordinates consistently in both dense and sparse output paths.
-  * Update package startup behavior to stay silent in non-interactive sessions and when verbose logging is disabled.
-  * Update package installation helpers to use `pak::pkg_install()`/`pak::pkg_remove()` with explicit library handling.
-
-* **docs**:
-  * Add a runnable example for `collapse_sparse_rows()`.
-  * Refresh `compute_lisi()` and `log_message()` documentation to match the current arguments and defaults.
-
-* **tests**:
-  * Cover sparse aggregation, LISI backends, matrix conversion, degenerate
-    normalization, parallel execution, and logging in regression tests.
+* **feat**: Add `collapse_sparse_rows()` to aggregate rows by group while preserving
+  sparsity and row order.
+* **compatibility**: Remove the `hnsw` backend from `compute_lisi()`. Automatic
+  selection now favors the exact backend only for very small inputs.
+* **fix**: Preserve parallel result order, allow explicit `verbose` overrides and keep
+  startup quiet in non-interactive sessions.
+* **fix**: Handle constant and zero-sum vectors in `normalization()`. Align dense and
+  sparse conversions for explicit zeros and duplicate coordinates.
 
 # thisutils 0.4.4
 
-* **feat**:
-  * Add `compute_lisi()`: compute per-cell Local Inverse Simpson's Index (LISI) scores for categorical variables.
-  * Enhance `log_message()`: add optional `expr` support to capture standard output, messages, and warnings from another expression and re-print them with `log_message()` formatting while returning the evaluated result.
-  * `parallelize_fun()`:
-    * Suppress C/C++ level stderr output (e.g., `"Error : Not a matrix."`) and warnings during function execution in `parallelize_fun()` via stderr redirection and `suppressWarnings()`.
-    * Group error reporting by message: identical errors are now collapsed into a single line with count and up to 3 example task names, instead of printing every failure individually.
-    * Add `progress_bar_width` to `parallelize_fun()` for direct progress bar width control; default width is now `10`.
-
-* **fix**:
-  * `parallelize_fun()`
-    * Fix result length mismatch when `cores = 1`: use `output_list[i] <- list(result)` instead of `output_list[[i]] <- result` to prevent `NULL` returns from shrinking the output list.
-    * Fix multi-core result ordering in verbose mode: results are now written back by original index so output order and assigned names stay aligned with input.
-    * Fix core detection fallback: when `parallel::detectCores(logical = FALSE)` is unavailable or returns an invalid value, execution now falls back safely to at least one worker instead of failing.
+* **feat**: Add `compute_lisi()` for per-cell diversity scores and `log_message(expr =
+  ...)` for capturing output, messages and warnings.
+* **feat**: Group repeated errors in `parallelize_fun()` and set the default
+  `progress_bar_width` to 10.
+* **fix**: Preserve result length and order across worker counts and handle missing
+  physical core counts.
 
 # thisutils 0.4.2
 
-* **feat**:
-  * Add `check_ci_env()`: detect whether the current session should be treated as CI/pkgdown context; returns `TRUE` for interactive sessions and for GitHub Actions when `GITHUB_ACTIONS=true` and `GITHUB_WORKFLOW=pkgdown` (case-insensitive), otherwise returns `FALSE`.
-  * Add `is_outlier()`: detect outlier indices using median and MAD-based bounds (`nmads`, `constant`) with `type = "both"|"lower"|"higher`; `NA` values are also included in the returned index vector.
-  * Export `check_pkg_status()`: make the package/version checker available as a public API; it checks installation status in a target library (`lib`) and optionally verifies exact version match when `version` is provided.
+* **feat**: Add `check_ci_env()` for CI and pkgdown detection, `is_outlier()` for
+  MAD-based filtering and `check_pkg_status()` for package and version checks.
 
 # thisutils 0.4.1
 
-* **feat**:
-  * Remove `@examples` for `check_r()` function.
+* **docs**: Remove the installation examples from `check_r()`.
 
 # thisutils 0.4.0
 
-* **feat**:
-  * Add `check_r()`: check and install R packages from CRAN, Bioconductor, or GitHub; supports version pinning (`pkg@version` or `pkg==version`) and optional `force` reinstall; uses `pak::pak()` for installation with configurable `lib` and `dependencies`.
-  * Add `remove_r()`: check and remove installed R packages from the given library; uses `pak::pkg_remove()`; skips packages that are not installed and reports success or failure per package.
+* **feat**: Add `check_r()` to install packages from CRAN, Bioconductor or GitHub with
+  optional version constraints. Add `remove_r()` to remove packages from a selected
+  library.
 
 # thisutils 0.3.9
 
-* **feat**:
-  * Fix `add_pkg_file()` dependency management: `cli` dependency is now added with correct comma separation, and both Imports and Suggests sections are automatically sorted alphabetically. The Suggests section is now enforced to follow Imports.
+* **fix**: Preserve valid Imports and Suggests lists when `add_pkg_file()` adds `cli`.
 
 # thisutils 0.3.8
 
-* **feat**:
-  * Improve `add_pkg_file()` flow: better metadata extraction/logging from DESCRIPTION, and smarter logo generation fallback when figlet fails. Generated package files now include `@useDynLib` only when `src/` exists.
-  * Refresh startup messages: `.onAttach()` now shows package version, release date, and website link in both generated package files.
+* **feat**: Improve logo fallback in `add_pkg_file()` and show version, date and website
+  in generated startup messages.
 
 # thisutils 0.3.7
 
-* **feat**:
-  * Improve dimension-name handling in `matrix_to_table()` and
-    `table_to_matrix()`.
-  * Speed up `matrix_to_table(keep_zero = TRUE)` and omit explicit zeros
-    from sparse `table_to_matrix()` output.
+* **fix**: Preserve dimension names in matrix conversions and omit explicit zeros in
+  sparse output.
+* **perf**: Speed up `matrix_to_table(keep_zero = TRUE)`.
 
 # thisutils 0.3.6
 
-* **feat**:
-  * Fix warning about ‘ATTRIB’ from check results of *CRAN*.
+* **fix**: Resolve the CRAN check warning about `ATTRIB`.
 
 # thisutils 0.3.5
 
-* **feat**:
-  * Simplify `parallelize_fun()` function: Unified progress bar creation logic by removing conditional branches and using a single consistent format. Updated progress bar format string for better readability and consistency.
-  * Add `get_namespace_fun()` function.
+* **feat**: Add `get_namespace_fun()` and simplify progress reporting in
+  `parallelize_fun()`.
 
 # thisutils 0.3.4
 
-* **feat**:
-  * Enhance `log_message()` function: Added new `"ask"` message type for interactive user prompts. When `message_type = "ask"`, the function uses `utils::askYesNo()` to prompt the user and returns `TRUE` for Yes, `FALSE` for No, and `NA` for Cancel.
-  * Optimize `parallelize_fun()` function: Improved progress bar status display in parallel processing mode. Now shows only the first item name/value with ellipsis ("…") instead of concatenating all chunk items, resulting in cleaner and more concise progress display.
+* **feat**: Add interactive prompts with `log_message(message_type = "ask")` and shorten
+  progress labels for parallel tasks.
 
 # thisutils 0.3.3
 
-* **feat**:
-  * Refactor internal helper functions in `log_message()` and `add_pkg_file()`: Converted private helper functions (prefixed with `.`) to public functions, improving code accessibility and maintainability. Functions affected include `build_message()`, `validate_params()`, `output_message()`, `style_formatting()`, `plain_text_output()`, `get_caller_call()`, `extract_function_name()`, `make_color_style()`, `check_color()`, and `generate_content()`.
-
-* **docs**:
-  * Add `@return` documentation for `thisutils_logo()` and logo functions generated by `add_pkg_file()`.
+* **feat**: Expose message formatting and package generation helpers used by
+  `log_message()` and `add_pkg_file()`.
 
 # thisutils 0.3.2
 
-* **feat**:
-  * Change default value of `timestamp_style` parameter in `log_message()` function from `TRUE` to `FALSE` for cleaner default output.
+* **compatibility**: Default `timestamp_style` to `FALSE` in `log_message()`.
 
 # thisutils 0.3.1
 
-* **docs**:
-  * Update `figlet()` references to use HTTPS, addressing CRAN incoming NOTE.
+* **docs**: Use HTTPS for `figlet()` references.
 
 # thisutils 0.3.0
 
-* **feat**:
-  * Enhance `log_message()` function: Added new `plain_text` parameter to suppress level, symbol, timestamp, and message type formatting while preserving color and multiline settings, allowing for cleaner text-only output.
-  * Improve `add_pkg_file()` function: Enhanced message types and formatting, using more appropriate message types (`warning`, `running`) and improved file references in log messages.
+* **feat**: Add `plain_text` to `log_message()` to omit message prefixes and formatting.
 
 # thisutils 0.2.5
 
-* **feat**:
-  * Optimize `check_sparsity()` function: Improved calculation logic by computing total counts upfront, avoiding redundant calculations for sparse and non-sparse matrices.
-  * Optimize `normalization()` function: Enhanced `max_min` and `maximum` methods by caching min/max values to avoid repeated calculations.
-  * Improve code quality in `parallelize_fun()`: Replaced `sapply()` with `vapply()` for type-safe return values and optimized error handling logic.
-  * Optimize P-value combination functions (`meanp()`, `sump()`, `votep()`): Extracted `validp` variable to avoid repeated indexing and improved code efficiency.
-  * Enhance `sump()` function: Replaced loop-based calculation with vectorized operations for better performance.
-  * Improve `capitalize()` and `unnest_fun()` functions: Replaced `sapply()` with `vapply()` for type safety.
-  * Enhance `add_pkg_file()` function: Now automatically checks for the existence of `src` directory and only adds `@useDynLib` directive when `src` folder is present in the package environment.
+* **perf**: Speed up sparsity checks, normalization and P-value combination.
+* **fix**: Generate `@useDynLib` only for packages with a `src/` directory.
 
 # thisutils 0.2.4
 
-* **feat**:
-  * Enhance `log_message()` function: Now automatically handles non-character objects (e.g., `data.table`, `data.frame`) by formatting them with `capture.output(print(...))`, allowing direct object input without manual string conversion.
+* **feat**: Format non-character objects, including data frames, in `log_message()`.
 
 # thisutils 0.2.3
 
-* **feat**:
-  * Rewrite `matrix_to_table()` C++ implementation to iterate `dgCMatrix` slots directly, avoiding dense conversion and reducing memory/time cost on large sparse matrices.
-  * Align `keep_zero`/`threshold` semantics across C++/R: retain entries if `abs(value) >= threshold`; zeros are retained only when `keep_zero = TRUE` and `threshold == 0`.
+* **perf**: Convert `dgCMatrix` inputs in `matrix_to_table()` without allocating a dense
+  matrix.
+* **fix**: Apply the same absolute threshold and `keep_zero` rules in R and C++.
 
 # thisutils 0.2.2
 
-* **feat**:
-  * Enhance `parallelize_fun()` function: Added support for named vectors and vectors in progress display, showing current processing item names or values in the progress bar. Improved progress bar formatting with status information and enhanced parallel processing progress updates.
-  * Improve visual formatting in `add_pkg_file()` and `thisutils-package.R`: Enhanced separator line display with grey color styling using `cli::col_grey()` for better visual consistency.
+* **feat**: Show vector names and values in `parallelize_fun()` progress messages.
 
 # thisutils 0.2.1
 
-* **feat**:
-  * Enhance `add_pkg_file()` function: Added automatic dependency checking to ensure `cli` package is included in DESCRIPTION file, and automatic pkgdown configuration checking to ensure proper package overview section setup.
+* **feat**: Check `cli` dependencies and pkgdown configuration in `add_pkg_file()`.
 
 # thisutils 0.2.0
 
-* **feat**:
-  * Add package logo.
-  * Add `get_verbose()` function: New exported function to get verbose option from global options or local arguments, providing better control over message display.
-  * Enhance `.onAttach()` function: Now respects verbose settings and only displays startup messages when verbose mode is enabled, improving user experience.
-  * Update `add_pkg_file()` function: Generated `.onAttach()` function now includes verbose check using `get_verbose()`, ensuring consistency with package behavior.
-
-* **docs**:
-  * Corrected brace escaping in `parse_inline_expressions()`.
+* **feat**: Add `get_verbose()` and respect verbosity settings in package startup
+  messages.
+* **fix**: Correct brace escaping in `parse_inline_expressions()`.
 
 # thisutils 0.1.9
 
-* **feat**:
-  * Remove `list_figlet_fonts()` and `rescale()` functions.
+* **breaking**: Remove `list_figlet_fonts()` and `rescale()`.
 
 # thisutils 0.1.7
 
-* **feat**:
-  * Refactor `add_pkg_file()` function: Simplified function parameters by removing manual parameter inputs and automatically extracting all package information from DESCRIPTION file. Enhanced error handling and improved logging messages.
-  * Enhance `parallelize_fun()` function with robust error handling: Added `clean_result` parameter to control automatic removal of failed results, and `throw_error` parameter to control detailed error message display. Functions now gracefully handle partial failures without stopping execution.
-  * Add `parse_inline_expressions()` function: High-performance inline expression parser that evaluates `{}` expressions while preserving CLI formatting markers like `{.val ...}`.
-  * Enhance `log_message()` function: Add new `"running"` message type with orange circle dotted symbol (`◌`) to indicate ongoing processes.
+* **feat**: Add `clean_result` to `parallelize_fun()`, `parse_inline_expressions()` for
+  inline expressions and a `"running"` message type for `log_message()`.
+* **compatibility**: Simplify `add_pkg_file()` by reading package metadata
+  automatically.
 
 # thisutils 0.1.6
 
-* **feat**:
-  * Add statistical *P-value* combination functions: `wilkinsonp()`, `maximump()`, `minimump()`, `meanp()`, `votep()`, and `sump()` for meta-analysis and multiple study result integration.
-  * Add `max_depth()` function to calculate the maximum depth of nested lists.
+* **feat**: Add `wilkinsonp()`, `maximump()`, `minimump()`, `meanp()`, `votep()` and
+  `sump()` for combining P values. Add `max_depth()` for nested lists.
 
 # thisutils 0.1.5
 
-* **feat**:
-  * Update `add_pkg_file()` function. Now, `add_pkg_file()` can automatically extract information of *R* package from `DESCRIPTION` file and save it in the `./R/` folder.
+* **feat**: Read package information from `DESCRIPTION` in `add_pkg_file()`.
 
 # thisutils 0.1.4
 
-* **feat**:
-  * Delete `str_wrap()` function.
+* **breaking**: Remove `str_wrap()`.
 
 # thisutils 0.1.3
 
-* **feat**:
-  * Replace `purrr::map2()` with `mapply()`, and delete `purrr` package in `DESCRIPTION`.
-  * Replace `methods::is()` with `inherits()`, and delete `methods` package in `DESCRIPTION`.
-
-* **docs**:
-  * Update documentation for some functions.
+Maintenance release.
 
 # thisutils 0.1.1
 
-* **feat**:
-  * Add `matrix_process()` function.
+* **feat**: Add `matrix_process()`.
 
 # thisutils 0.0.9
 
-* **feat**:
-  * Add `matrix_to_table()` and `table_to_matrix()` functions for data conversion between matrix and table formats.
-  * Modify parameter `sparse` to `return_sparse` for `as_matrix()`
-
-* **docs**:
-  * Update documentation for some functions.
+* **feat**: Add `matrix_to_table()` and `table_to_matrix()` for matrix and table
+  conversion.
+* **breaking**: Rename `sparse` to `return_sparse` in `as_matrix()`.
 
 # thisutils 0.0.8
 
-* **docs**:
-  * Update documentation for some functions.
+* **docs**: Update function documentation.
