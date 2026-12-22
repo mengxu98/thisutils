@@ -371,10 +371,13 @@ test_that("the default lookup finds packages outside the first library", {
   lib <- tempfile("empty-library-")
   dir.create(lib)
   old <- .libPaths()
-  on.exit({
-    .libPaths(old)
-    unlink(lib, recursive = TRUE)
-  }, add = TRUE)
+  on.exit(
+    {
+      .libPaths(old)
+      unlink(lib, recursive = TRUE)
+    },
+    add = TRUE
+  )
   .libPaths(c(lib, old))
   expect_false(check_pkg_status("stats", lib = lib))
   expect_true(check_pkg_status("stats"))
