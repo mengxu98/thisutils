@@ -52,7 +52,7 @@ votep(p)
 #> [1] 0.01 0.02 0.03 0.04 0.05
 #> 
 votep(p, alpha = 0.01)
-#> ! [2026-12-20 07:49:43] All P-values are within specified limits of alpha
+#> ! [2026-12-22 03:13:16] All P-values are within specified limits of alpha
 #> Warning: All P-values are within specified limits of alpha
 #> $p
 #> [1] 1
