@@ -316,7 +316,12 @@ test_that("log_message explicit verbose overrides global option", {
   on.exit(options(old))
 
   expect_message(
-    log_message("visible", verbose = TRUE, cli_model = FALSE, timestamp = FALSE),
+    log_message(
+      "visible",
+      verbose = TRUE,
+      cli_model = FALSE,
+      timestamp = FALSE
+    ),
     "Visible"
   )
 })
@@ -372,5 +377,8 @@ test_that("log_message preserves original warning condition class and literal br
 })
 
 test_that("positional message fragments stay separate from named controls", {
-  expect_message(log_message("First", " second", timestamp = FALSE), "First second")
+  expect_message(
+    log_message("First", " second", timestamp = FALSE),
+    "First second"
+  )
 })

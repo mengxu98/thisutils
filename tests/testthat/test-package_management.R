@@ -114,7 +114,10 @@ test_that("check_r temporarily extends an unset pak startup timeout", {
   expect_warning(check_r("missing", verbose = FALSE), "Failed to install")
 
   expect_identical(observed, "30000")
-  expect_true(is.na(Sys.getenv("PKG_SUBPROCESS_TIMEOUT", unset = NA_character_)))
+  expect_true(is.na(Sys.getenv(
+    "PKG_SUBPROCESS_TIMEOUT",
+    unset = NA_character_
+  )))
 })
 
 test_that("check_r supports read-only package diagnostics", {
@@ -149,7 +152,10 @@ test_that("check_r forwards timeout to the supervised installer", {
     .package = "thisutils"
   )
 
-  expect_warning(check_r("missing", timeout = 2.5, verbose = FALSE), "Failed to install")
+  expect_warning(
+    check_r("missing", timeout = 2.5, verbose = FALSE),
+    "Failed to install"
+  )
   expect_identical(observed_timeout, 2.5)
 })
 
@@ -237,7 +243,9 @@ test_that("check_r falls back to remotes for malformed GitHub DESCRIPTION files"
         stop("Could not solve package dependencies")
       }
       if (identical(pkg, "miccec/yaGST")) {
-        stop("Can't parse DESCRIPTION file in GitHub repo miccec/yaGST: Duplicate DESCRIPTION fields")
+        stop(
+          "Can't parse DESCRIPTION file in GitHub repo miccec/yaGST: Duplicate DESCRIPTION fields"
+        )
       }
       expect_identical(pkg, "AntonioDeFalco/SCEVAN")
       expect_true(status[["yaGST"]])
@@ -247,7 +255,15 @@ test_that("check_r falls back to remotes for malformed GitHub DESCRIPTION files"
     .package = "pak"
   )
   testthat::local_mocked_bindings(
-    install_github = function(repo, ref, lib, dependencies, upgrade, force, quiet) {
+    install_github = function(
+      repo,
+      ref,
+      lib,
+      dependencies,
+      upgrade,
+      force,
+      quiet
+    ) {
       installed_repo <<- repo
       installed_ref <<- ref
       installed_upgrade <<- upgrade
@@ -279,14 +295,22 @@ test_that("check_r strict mode stops only for unavailable packages", {
     list(present = TRUE)
   )
   expect_error(
-    check_r(c("present", "absent"), install = FALSE, strict = TRUE, verbose = FALSE),
+    check_r(
+      c("present", "absent"),
+      install = FALSE,
+      strict = TRUE,
+      verbose = FALSE
+    ),
     "absent.*not available"
   )
   expect_identical(
     check_r("absent", install = FALSE, verbose = FALSE),
     list(absent = FALSE)
   )
-  expect_error(check_r("present", strict = NA), "`strict` must be TRUE or FALSE")
+  expect_error(
+    check_r("present", strict = NA),
+    "`strict` must be TRUE or FALSE"
+  )
 })
 
 test_that("check_r strict mode reports packages that could not be installed", {
@@ -305,7 +329,9 @@ test_that("check_r strict mode reports packages that could not be installed", {
   )
   installed <- list(absent = FALSE)
   testthat::local_mocked_bindings(
-    check_pkg_status = function(pkg, version = NULL, lib = NULL) installed[[pkg]],
+    check_pkg_status = function(pkg, version = NULL, lib = NULL) {
+      installed[[pkg]]
+    },
     .package = "thisutils"
   )
   testthat::local_mocked_bindings(
@@ -326,14 +352,30 @@ test_that("check_r preserves positional verbose calls", {
 
   expect_silent(
     quiet_status <- check_r(
-      package, .libPaths()[1], NA, FALSE, FALSE, Inf, FALSE, NULL, FALSE
+      package,
+      .libPaths()[1],
+      NA,
+      FALSE,
+      FALSE,
+      Inf,
+      FALSE,
+      NULL,
+      FALSE
     )
   )
   expect_identical(quiet_status, stats::setNames(list(FALSE), package))
 
   expect_message(
     verbose_status <- check_r(
-      package, .libPaths()[1], NA, FALSE, FALSE, Inf, FALSE, NULL, TRUE
+      package,
+      .libPaths()[1],
+      NA,
+      FALSE,
+      FALSE,
+      Inf,
+      FALSE,
+      NULL,
+      TRUE
     ),
     "Package unavailable"
   )
@@ -362,9 +404,23 @@ test_that("package status respects library priority and exact versions", {
   expect_false(check_pkg_status("example", "9999.0.0", lib = libs))
   expect_false(check_pkg_status("missing", lib = libs))
   expect_false(check_pkg_status("example", lib = character()))
-  expect_identical(check_r("example@2.0.0", lib = libs, install = FALSE, verbose = FALSE), list(example = FALSE))
-  expect_identical(check_r("example==2.0.0", lib = rev(libs), install = FALSE, verbose = FALSE), list(example = TRUE))
-  expect_error(check_r("example@9999.0.0", lib = libs, install = FALSE, strict = TRUE), "example")
+  expect_identical(
+    check_r("example@2.0.0", lib = libs, install = FALSE, verbose = FALSE),
+    list(example = FALSE)
+  )
+  expect_identical(
+    check_r(
+      "example==2.0.0",
+      lib = rev(libs),
+      install = FALSE,
+      verbose = FALSE
+    ),
+    list(example = TRUE)
+  )
+  expect_error(
+    check_r("example@9999.0.0", lib = libs, install = FALSE, strict = TRUE),
+    "example"
+  )
 })
 
 test_that("the default lookup finds packages outside the first library", {
@@ -381,5 +437,8 @@ test_that("the default lookup finds packages outside the first library", {
   .libPaths(c(lib, old))
   expect_false(check_pkg_status("stats", lib = lib))
   expect_true(check_pkg_status("stats"))
-  expect_true(check_pkg_status("stats", as.character(utils::packageVersion("stats"))))
+  expect_true(check_pkg_status(
+    "stats",
+    as.character(utils::packageVersion("stats"))
+  ))
 })

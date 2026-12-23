@@ -51,9 +51,18 @@ test_that("collapse_sparse_rows errors when group length mismatches matrix rows"
 test_that("col_maxs and row_maxs match dense maxima and honor implicit zeros", {
   dense <- matrix(
     c(
-      -3, 0, NA, 2,
-      0, -4, 0, 1,
-      -1, 0, 5, 0
+      -3,
+      0,
+      NA,
+      2,
+      0,
+      -4,
+      0,
+      1,
+      -1,
+      0,
+      5,
+      0
     ),
     nrow = 3,
     byrow = TRUE,
@@ -120,12 +129,14 @@ test_that("aggregate_matrix and fast_aggregate collapse rows by group", {
 })
 
 test_that("column group sums preserve order, missing values and matrix storage", {
-  x <- matrix(c(1, NA, 0, 4, -2, 5),
+  x <- matrix(
+    c(1, NA, 0, 4, -2, 5),
     nrow = 2,
     dimnames = list(c("first", "second"), c("x", "y", "z"))
   )
   groups <- factor(c("b", "a", "b"), levels = c("a", "b", "unused"))
-  expected <- matrix(c(-1, NA, 0, 4),
+  expected <- matrix(
+    c(-1, NA, 0, 4),
     nrow = 2,
     dimnames = list(rownames(x), c("b", "a"))
   )
@@ -135,7 +146,10 @@ test_that("column group sums preserve order, missing values and matrix storage",
   expect_s4_class(sparse, "sparseMatrix")
   expect_identical(as.matrix(dense), expected)
   expect_identical(as.matrix(sparse), expected)
-  expect_identical(as.matrix(sum_columns_by_group(x[, FALSE], character())), x[, FALSE])
+  expect_identical(
+    as.matrix(sum_columns_by_group(x[, FALSE], character())),
+    x[, FALSE]
+  )
   expect_error(sum_columns_by_group(x, c("a", NA, "b")), "one non-missing")
   expect_error(sum_columns_by_group(x, c("a", "", "b")), "one non-missing")
   expect_error(sum_columns_by_group(x, "a"), "one non-missing")
@@ -145,8 +159,14 @@ test_that("column group sums preserve order, missing values and matrix storage",
 test_that("sparse maxima preserve missing values and structured storage", {
   dense <- matrix(c(NA, 0, -2, -3), 2)
   sparse <- Matrix::Matrix(dense, sparse = TRUE)
-  expect_equal(col_maxs(sparse, na_rm = FALSE), apply(dense, 2, max, na.rm = FALSE))
-  expect_equal(row_maxs(sparse, na_rm = FALSE), apply(dense, 1, max, na.rm = FALSE))
+  expect_equal(
+    col_maxs(sparse, na_rm = FALSE),
+    apply(dense, 2, max, na.rm = FALSE)
+  )
+  expect_equal(
+    row_maxs(sparse, na_rm = FALSE),
+    apply(dense, 1, max, na.rm = FALSE)
+  )
 
   dense <- matrix(c(-1, -2, -2, -3), 2)
   symmetric <- Matrix::forceSymmetric(Matrix::Matrix(dense, sparse = TRUE))
@@ -158,7 +178,9 @@ test_that("sparse maxima preserve missing values and structured storage", {
 })
 
 test_that("fast sparse means include zero values in every group", {
-  dense <- matrix(c(0, 2, 0, 4, 0, 0), 3,
+  dense <- matrix(
+    c(0, 2, 0, 4, 0, 0),
+    3,
     byrow = TRUE,
     dimnames = list(NULL, c("x", "y"))
   )
@@ -167,7 +189,10 @@ test_that("fast sparse means include zero values in every group", {
   for (x in list(dense, Matrix::Matrix(dense, sparse = TRUE))) {
     actual <- fast_aggregate(x, groups, fun = "mean")
     expect_equal(as.matrix(actual), expected)
-    expect_equal(as.matrix(actual), as.matrix(aggregate_matrix(x, groups, "mean")))
+    expect_equal(
+      as.matrix(actual),
+      as.matrix(aggregate_matrix(x, groups, "mean"))
+    )
   }
 })
 
@@ -178,9 +203,12 @@ test_that("group summaries preserve columns for all group sizes", {
       levels <- sort(unique(groups))
       for (fun in list("max", "min", stats::median)) {
         summary <- if (is.character(fun)) get(fun) else fun
-        expected <- do.call(rbind, lapply(levels, function(g) {
-          apply(dense[groups == g, , drop = FALSE], 2, summary)
-        }))
+        expected <- do.call(
+          rbind,
+          lapply(levels, function(g) {
+            apply(dense[groups == g, , drop = FALSE], 2, summary)
+          })
+        )
         rownames(expected) <- levels
         expect_equal(as.matrix(aggregate_matrix(x, groups, fun)), expected)
       }
@@ -190,7 +218,11 @@ test_that("group summaries preserve columns for all group sizes", {
       matrix(c(7, 8), 1, dimnames = list("all", c("x", "y")))
     )
     expect_equal(
-      as.matrix(aggregate_matrix(x[, "x", drop = FALSE], c("a", "a", "b", "b"), "max")),
+      as.matrix(aggregate_matrix(
+        x[, "x", drop = FALSE],
+        c("a", "a", "b", "b"),
+        "max"
+      )),
       matrix(c(3, 7), 2, dimnames = list(c("a", "b"), "x"))
     )
   }
@@ -207,7 +239,10 @@ test_that("sparse group statistics keep code order, zeroes, and overflow", {
   before <- x@x
   groups <- c(2L, 1L, 2L, 2L)
   membership <- Matrix::sparseMatrix(
-    i = seq_along(groups), j = groups, x = 1, dims = c(4L, 3L)
+    i = seq_along(groups),
+    j = groups,
+    x = 1,
+    dims = c(4L, 3L)
   )
   actual <- sparse_group_stats(x, groups, 3L, "expm1")
   linear <- x
@@ -216,14 +251,18 @@ test_that("sparse group statistics keep code order, zeroes, and overflow", {
   detected@x <- as.numeric(x@x > 0)
   expect_identical(actual$sum, as.matrix(linear %*% membership))
   expect_identical(
-    actual$detected, as.matrix(Matrix::drop0(detected) %*% membership)
+    actual$detected,
+    as.matrix(Matrix::drop0(detected) %*% membership)
   )
   expect_identical(x@x, before)
   expect_identical(
     sparse_group_stats(x, as.numeric(groups), 3)$sum,
     as.matrix(x %*% membership)
   )
-  expect_identical(dim(sparse_group_stats(x[, FALSE], integer(), 0L)$sum), c(4L, 0L))
+  expect_identical(
+    dim(sparse_group_stats(x[, FALSE], integer(), 0L)$sum),
+    c(4L, 0L)
+  )
 })
 
 test_that("sparse group statistics reject invalid codes before coercion", {

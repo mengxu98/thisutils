@@ -606,7 +606,8 @@ check_pkg_status <- function(
   if (
     length(found) > 0L &&
       nzchar(found[[1L]]) &&
-      normalizePath(dirname(found[[1L]]), winslash = "/", mustWork = FALSE) %in% search_libs
+      normalizePath(dirname(found[[1L]]), winslash = "/", mustWork = FALSE) %in%
+        search_libs
   ) {
     if (is.null(version)) {
       return(TRUE)

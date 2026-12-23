@@ -84,10 +84,17 @@ test_that("parallelize_fun preserves historical positional arguments", {
 test_that("parallelize_fun handles errors with clean_result = FALSE", {
   expect_warning(
     result <- suppressMessages(
-      parallelize_fun(1:3, function(x) {
-        if (x == 2) stop("fail")
-        x
-      }, verbose = FALSE, throw_error = FALSE)
+      parallelize_fun(
+        1:3,
+        function(x) {
+          if (x == 2) {
+            stop("fail")
+          }
+          x
+        },
+        verbose = FALSE,
+        throw_error = FALSE
+      )
     ),
     "Found 1 failed result"
   )
@@ -98,10 +105,18 @@ test_that("parallelize_fun handles errors with clean_result = FALSE", {
 test_that("parallelize_fun handles errors with clean_result = TRUE", {
   expect_warning(
     result <- suppressMessages(
-      parallelize_fun(1:3, function(x) {
-        if (x == 2) stop("fail")
-        x
-      }, clean_result = TRUE, verbose = FALSE, throw_error = FALSE)
+      parallelize_fun(
+        1:3,
+        function(x) {
+          if (x == 2) {
+            stop("fail")
+          }
+          x
+        },
+        clean_result = TRUE,
+        verbose = FALSE,
+        throw_error = FALSE
+      )
     ),
     "Found 1 failed result"
   )
@@ -208,9 +223,14 @@ test_that("parallelize_fun restores cli options on error", {
   old_show <- getOption("cli.progress_show_after")
   old_clear <- getOption("cli.progress_clear")
   tryCatch(
-    parallelize_fun(1:3, function(x) {
-      stop("intentional error")
-    }, verbose = TRUE, throw_error = FALSE),
+    parallelize_fun(
+      1:3,
+      function(x) {
+        stop("intentional error")
+      },
+      verbose = TRUE,
+      throw_error = FALSE
+    ),
     error = function(e) NULL,
     message = function(m) NULL
   )
@@ -284,10 +304,15 @@ test_that("parallelize_fun handles uneven multi-core workloads in verbose mode",
 
   delays <- c(0.15, 0.01, 0.12, 0.02, 0.08, 0.01)
   result <- suppressMessages(
-    parallelize_fun(1:6, function(x) {
-      Sys.sleep(delays[[x]])
-      x
-    }, cores = 2, verbose = TRUE)
+    parallelize_fun(
+      1:6,
+      function(x) {
+        Sys.sleep(delays[[x]])
+        x
+      },
+      cores = 2,
+      verbose = TRUE
+    )
   )
 
   expect_equal(unname(unlist(result)), 1:6)
@@ -403,11 +428,14 @@ test_that("seed produces identical streams across worker counts", {
 
   expect_identical(sequential, psock_two)
   expect_identical(psock_two, psock_four)
-  expect_equal(length(unique(vapply(
-    psock_four,
-    function(value) value[[1L]],
-    numeric(1)
-  ))), 40L)
+  expect_equal(
+    length(unique(vapply(
+      psock_four,
+      function(value) value[[1L]],
+      numeric(1)
+    ))),
+    40L
+  )
 
   if (parallel_fork_tests_enabled()) {
     fork <- suppressMessages(
@@ -715,13 +743,16 @@ test_that("nested PSOCK support uses a compact self-contained function", {
   nested_env <- environment(nested_parallelize)
 
   expect_true(is.function(nested_parallelize))
-  expect_true(all(c(
-    "parallelize_fun",
-    "parallel_worker_depth",
-    "parallel_validate_timeout",
-    "parallel_elapsed",
-    "detect_cores"
-  ) %in% ls(nested_env, all.names = TRUE)))
+  expect_true(all(
+    c(
+      "parallelize_fun",
+      "parallel_worker_depth",
+      "parallel_validate_timeout",
+      "parallel_elapsed",
+      "detect_cores"
+    ) %in%
+      ls(nested_env, all.names = TRUE)
+  ))
   expect_lt(length(serialize(nested_parallelize, NULL)), 100 * 1024)
 
   old_options <- options(thisutils.parallel.depth = 1L)
@@ -1116,7 +1147,9 @@ test_that("single-core and parallel modes keep the same mixed-result contract", 
         parallelize_fun(
           1:8,
           function(x) {
-            if (x %in% c(3L, 7L)) stop("expected failure")
+            if (x %in% c(3L, 7L)) {
+              stop("expected failure")
+            }
             if (x == 5L) {
               return(NULL)
             }
@@ -1301,7 +1334,9 @@ test_that("failed tasks do not leak worker state within a batch", {
         function(i) {
           depth <- getOption("thisutils.parallel.depth", 0L)
           options(thisutils.parallel.depth = 99L)
-          if (i %% 7L == 0L) stop("expected batch failure")
+          if (i %% 7L == 0L) {
+            stop("expected batch failure")
+          }
           depth
         },
         cores = 2,
@@ -1466,7 +1501,9 @@ test_that("verbose error reporting groups repeated failures", {
     parallelize_fun(
       c(a = 1L, b = 2L, c = 3L, d = 4L, e = 5L, f = 6L, g = 7L, h = 8L),
       function(x) {
-        if (x %% 2L == 0L) stop("even failure")
+        if (x %% 2L == 0L) {
+          stop("even failure")
+        }
         stop("odd failure")
       },
       cores = 1,
@@ -1507,7 +1544,11 @@ test_that("verbose error reporting caps distinct error details", {
   )
 
   combined <- cli::ansi_strip(paste(messages, collapse = "\n"))
-  expect_match(combined, "10 additional distinct error types omitted", fixed = TRUE)
+  expect_match(
+    combined,
+    "10 additional distinct error types omitted",
+    fixed = TRUE
+  )
   expect_true(all(vapply(result, inherits, logical(1), "parallelize_error")))
 })
 
@@ -1549,9 +1590,15 @@ test_that("verbose error reporting handles multiline messages, braces, empty err
     parallelize_fun(
       tasks,
       function(x) {
-        if (x == 1L) stop("BiocParallel errors\n  1 remote errors, element index: 1")
-        if (x == 2L) stop("unexpected '{' and {stop('must not eval')} in expr")
-        if (x == 3L) stop("Expecting '}'")
+        if (x == 1L) {
+          stop("BiocParallel errors\n  1 remote errors, element index: 1")
+        }
+        if (x == 2L) {
+          stop("unexpected '{' and {stop('must not eval')} in expr")
+        }
+        if (x == 3L) {
+          stop("Expecting '}'")
+        }
         stop("")
       },
       cores = 1,
@@ -1569,7 +1616,11 @@ test_that("verbose error reporting handles multiline messages, braces, empty err
   combined <- cli::ansi_strip(paste(messages, collapse = "\n"))
   expect_match(combined, "BiocParallel errors", fixed = TRUE)
   expect_match(combined, "1 remote errors, element index: 1", fixed = TRUE)
-  expect_match(combined, "unexpected '{' and {stop('must not eval')} in expr", fixed = TRUE)
+  expect_match(
+    combined,
+    "unexpected '{' and {stop('must not eval')} in expr",
+    fixed = TRUE
+  )
   expect_match(combined, "Expecting '}'", fixed = TRUE)
   expect_match(combined, "(unknown error)", fixed = TRUE)
   expect_match(combined, "task{1}", fixed = TRUE)
@@ -1652,8 +1703,14 @@ test_that("a worker returning an invalid batch raises a worker error", {
 })
 
 test_that("empty inputs produce no task chunks", {
-  expect_identical(parallel_task_chunks(total = 0L, cores = 2L, timeout = Inf), list())
-  expect_identical(parallel_task_chunks(total = 0L, cores = 2L, timeout = 1), list())
+  expect_identical(
+    parallel_task_chunks(total = 0L, cores = 2L, timeout = Inf),
+    list()
+  )
+  expect_identical(
+    parallel_task_chunks(total = 0L, cores = 2L, timeout = 1),
+    list()
+  )
 })
 
 test_that("the total deadline is enforced while polling workers", {
@@ -1822,7 +1879,11 @@ test_that("detect_cores handles missing sessions and degenerate hardware", {
 test_that("detect_cores honors OMP_THREAD_LIMIT", {
   old_limit <- Sys.getenv("OMP_THREAD_LIMIT", unset = NA_character_)
   on.exit(
-    if (is.na(old_limit)) Sys.unsetenv("OMP_THREAD_LIMIT") else Sys.setenv(OMP_THREAD_LIMIT = old_limit),
+    if (is.na(old_limit)) {
+      Sys.unsetenv("OMP_THREAD_LIMIT")
+    } else {
+      Sys.setenv(OMP_THREAD_LIMIT = old_limit)
+    },
     add = TRUE
   )
   Sys.setenv(OMP_THREAD_LIMIT = "1")
