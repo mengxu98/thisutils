@@ -363,11 +363,12 @@ dense_rank_cor <- function(
   n <- nrow(x)
   p <- ncol(x)
   q <- ncol(y_use)
-  estimated_bytes <- 4 * 8 * (
-    as.numeric(n) * p +
+  estimated_bytes <- 4 *
+    8 *
+    (as.numeric(n) *
+      p +
       as.numeric(p) * q +
-      if (is.null(y)) 0 else as.numeric(n) * q
-  )
+      if (is.null(y)) 0 else as.numeric(n) * q)
   if (estimated_bytes > max_dense_bytes) {
     log_message(
       "Estimated dense working memory for {.val {method}} correlation is {format_mib(estimated_bytes)} MiB, above {.arg max_dense_bytes}; use Pearson blocks, reduce the inputs, or raise the limit explicitly",

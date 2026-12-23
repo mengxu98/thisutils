@@ -82,12 +82,19 @@ test_that("compute_lisi computes multiple labels in one pass", {
   multi_res <- suppressMessages(
     compute_lisi(X, meta, c("batch", "group", "condition"), perplexity = 10)
   )
-  single_res <- do.call(cbind, lapply(c("batch", "group", "condition"), function(label) {
-    suppressMessages(compute_lisi(X, meta, label, perplexity = 10))[[1]]
-  }))
+  single_res <- do.call(
+    cbind,
+    lapply(c("batch", "group", "condition"), function(label) {
+      suppressMessages(compute_lisi(X, meta, label, perplexity = 10))[[1]]
+    })
+  )
   colnames(single_res) <- c("batch", "group", "condition")
 
-  expect_equal(unname(as.matrix(multi_res)), unname(single_res), tolerance = 1e-12)
+  expect_equal(
+    unname(as.matrix(multi_res)),
+    unname(single_res),
+    tolerance = 1e-12
+  )
 })
 
 test_that("compute_lisi wrapper matches fused C++ path", {
@@ -130,8 +137,18 @@ test_that("compute_lisi remains stable on different sizes", {
     batch = rep(c("A", "B"), each = nrow(X_small) / 2)
   )
 
-  first_small <- suppressMessages(compute_lisi(X_small, meta_small, "batch", perplexity = 10))
-  second_small <- suppressMessages(compute_lisi(X_small, meta_small, "batch", perplexity = 10))
+  first_small <- suppressMessages(compute_lisi(
+    X_small,
+    meta_small,
+    "batch",
+    perplexity = 10
+  ))
+  second_small <- suppressMessages(compute_lisi(
+    X_small,
+    meta_small,
+    "batch",
+    perplexity = 10
+  ))
   expect_equal(first_small, second_small, tolerance = 1e-10)
 
   X_medium <- rbind(
@@ -142,8 +159,18 @@ test_that("compute_lisi remains stable on different sizes", {
     batch = rep(c("A", "B"), each = nrow(X_medium) / 2)
   )
 
-  first_medium <- suppressMessages(compute_lisi(X_medium, meta_medium, "batch", perplexity = 15))
-  second_medium <- suppressMessages(compute_lisi(X_medium, meta_medium, "batch", perplexity = 15))
+  first_medium <- suppressMessages(compute_lisi(
+    X_medium,
+    meta_medium,
+    "batch",
+    perplexity = 15
+  ))
+  second_medium <- suppressMessages(compute_lisi(
+    X_medium,
+    meta_medium,
+    "batch",
+    perplexity = 15
+  ))
   expect_equal(first_medium, second_medium, tolerance = 1e-10)
 })
 

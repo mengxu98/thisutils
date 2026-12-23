@@ -1,11 +1,26 @@
 test_that("dynamic fitting aligns coordinates and restores observation order", {
   set.seed(42)
   time <- setNames(seq(0, 1, length.out = 60), paste0("o", 1:60))
-  x <- rbind(a = sin(time * 5) + rnorm(60, sd = .1), b = rnorm(60), flat = 2, zero = 0)
+  x <- rbind(
+    a = sin(time * 5) + rnorm(60, sd = .1),
+    b = rnorm(60),
+    flat = 2,
+    zero = 0
+  )
   for (method in c("gam", "pretsa")) {
-    reference <- suppressWarnings(fit_trends(x, time, method = method, verbose = FALSE))
+    reference <- suppressWarnings(fit_trends(
+      x,
+      time,
+      method = method,
+      verbose = FALSE
+    ))
     shuffled <- sample(60)
-    other <- suppressWarnings(fit_trends(x[, shuffled], time, method = method, verbose = FALSE))
+    other <- suppressWarnings(fit_trends(
+      x[, shuffled],
+      time,
+      method = method,
+      verbose = FALSE
+    ))
     expect_equal(other$statistics, reference$statistics, tolerance = 1e-10)
     expect_equal(other$fitted, reference$fitted[, shuffled], tolerance = 1e-10)
     expect_equal(other$time, time[shuffled])
@@ -15,7 +30,9 @@ test_that("dynamic fitting aligns coordinates and restores observation order", {
   expect_equal(out$statistics["flat", "peaktime"], median(time))
   expect_identical(out$statistics["zero", "pvalue"], 1)
   expect_equal(out$statistics$padjust, p.adjust(out$statistics$pvalue, "fdr"))
-  expect_null(fit_trends(x, time, method = "pretsa", return_fitted = FALSE)$fitted)
+  expect_null(
+    fit_trends(x, time, method = "pretsa", return_fitted = FALSE)$fitted
+  )
   expect_error(fit_trends(x, time[-1]), "length")
   expect_error(fit_trends(x, rep(0, 60), method = "pretsa"))
 })
@@ -35,12 +52,31 @@ test_that("GAM retains failed feature slots and aligns exposure", {
   set.seed(1)
   x <- matrix(rpois(80, 5), 2, dimnames = list(c("a", "b"), names(time)))
   exposure <- setNames(seq_len(40) + 10, names(time))
-  a <- fit_trends(x, time, family = "poisson", exposure = exposure, use_exposure = TRUE, verbose = FALSE)
-  b <- fit_trends(x, time, family = "poisson", exposure = rev(exposure), use_exposure = TRUE, verbose = FALSE)
+  a <- fit_trends(
+    x,
+    time,
+    family = "poisson",
+    exposure = exposure,
+    use_exposure = TRUE,
+    verbose = FALSE
+  )
+  b <- fit_trends(
+    x,
+    time,
+    family = "poisson",
+    exposure = rev(exposure),
+    use_exposure = TRUE,
+    verbose = FALSE
+  )
   expect_equal(a, b)
-  parallel <- fit_trends(x, time,
-    family = "poisson", exposure = exposure,
-    use_exposure = TRUE, cores = 2, verbose = FALSE
+  parallel <- fit_trends(
+    x,
+    time,
+    family = "poisson",
+    exposure = exposure,
+    use_exposure = TRUE,
+    cores = 2,
+    verbose = FALSE
   )
   expect_equal(parallel, a, tolerance = 1e-10)
 })
@@ -68,10 +104,19 @@ test_that("PreTSA retains nonconstant zero-sum trends", {
   reference <- stats::lm.fit(B, values)
   sse <- sum(reference$residuals^2)
   sst <- sum((values - mean(values))^2)
-  expected <- stats::pf(((sst - sse) / 3) / (sse / 16), 3, 16, lower.tail = FALSE)
+  expected <- stats::pf(
+    ((sst - sse) / 3) / (sse / 16),
+    3,
+    16,
+    lower.tail = FALSE
+  )
 
   expect_lt(out$statistics["centered", "pvalue"], 1e-6)
-  expect_equal(log(out$statistics["centered", "pvalue"]), log(expected), tolerance = 1e-10)
+  expect_equal(
+    log(out$statistics["centered", "pvalue"]),
+    log(expected),
+    tolerance = 1e-10
+  )
   expect_equal(
     log(out$statistics["centered", "pvalue"]),
     log(out$statistics["shifted", "pvalue"]),
@@ -88,7 +133,9 @@ test_that("curve quantiles preserve ties and missing-value behavior", {
     fitted <- matrix(rnorm(6 * n), 6)
     fitted[1, ] <- 1
     fitted[2, ] <- NA_real_
-    if (n > 2) fitted[3, 1] <- NA_real_
+    if (n > 2) {
+      fitted[3, 1] <- NA_real_
+    }
     for (inclusive in c(TRUE, FALSE)) {
       out <- summarize_curves(fitted, values, time, inclusive)
       peak <- apply(fitted, 1, function(v) {
@@ -104,10 +151,18 @@ test_that("curve quantiles preserve ties and missing-value behavior", {
     }
   }
   for (value in c(NA_real_, NaN, Inf, -Inf)) {
-    expect_error(fit_trends(matrix(value, 2, 20), 1:20, method = "pretsa"), "finite")
+    expect_error(
+      fit_trends(matrix(value, 2, 20), 1:20, method = "pretsa"),
+      "finite"
+    )
   }
   expect_error(
-    fit_trends(matrix(1:40, 2, 20), 1:20, method = "pretsa", max_dense_bytes = 1),
+    fit_trends(
+      matrix(1:40, 2, 20),
+      1:20,
+      method = "pretsa",
+      max_dense_bytes = 1
+    ),
     "max_dense_bytes"
   )
 })
@@ -127,11 +182,18 @@ test_that("shared Gaussian prediction preserves the reference offset across bloc
   x <- x[, perm, drop = FALSE]
   time <- time[perm]
   for (reference in c(0.13, 841.5)) {
-    batch <- suppressWarnings(fit_trends(x, time, reference_exposure = reference, verbose = FALSE))
+    batch <- suppressWarnings(fit_trends(
+      x,
+      time,
+      reference_exposure = reference,
+      verbose = FALSE
+    ))
     for (feature in rownames(x)) {
       one <- suppressWarnings(fit_trends(
-        x[feature, , drop = FALSE], time,
-        reference_exposure = reference, verbose = FALSE
+        x[feature, , drop = FALSE],
+        time,
+        reference_exposure = reference,
+        verbose = FALSE
       ))
       cols <- setdiff(names(one$statistics), "padjust")
       expect_identical(batch$statistics[feature, cols], one$statistics[, cols])
@@ -149,10 +211,26 @@ test_that("negative binomial trends share designs but fit dispersion per feature
   time[17] <- time[16]
   exposure <- 0.17 + 4 * runif(length(time))
   x <- rbind(
-    varying_low = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 0.6),
-    varying_high = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 23),
-    reference_low = stats::rnbinom(length(time), mu = exp(time) * 5, size = 0.37),
-    reference_high = stats::rnbinom(length(time), mu = exp(time) * 10, size = 42),
+    varying_low = stats::rnbinom(
+      length(time),
+      mu = exp(time) * exposure,
+      size = 0.6
+    ),
+    varying_high = stats::rnbinom(
+      length(time),
+      mu = exp(time) * exposure,
+      size = 23
+    ),
+    reference_low = stats::rnbinom(
+      length(time),
+      mu = exp(time) * 5,
+      size = 0.37
+    ),
+    reference_high = stats::rnbinom(
+      length(time),
+      mu = exp(time) * 10,
+      size = 42
+    ),
     partial = stats::rnbinom(length(time), mu = exp(time) * exposure, size = 2)
   )
   x["partial", 31] <- NA_real_
@@ -162,15 +240,25 @@ test_that("negative binomial trends share designs but fit dispersion per feature
   time <- time[perm]
   exposure <- exposure[perm]
   ke <- .Random.seed
-  batch <- fit_trends(x, time,
-    family = "nb", exposure = exposure,
-    use_exposure = use, reference_exposure = 0.37, verbose = FALSE
+  batch <- fit_trends(
+    x,
+    time,
+    family = "nb",
+    exposure = exposure,
+    use_exposure = use,
+    reference_exposure = 0.37,
+    verbose = FALSE
   )
   expect_identical(.Random.seed, ke)
   for (i in seq_len(nrow(x))) {
-    one <- fit_trends(x[i, , drop = FALSE], time,
-      family = "nb", exposure = exposure,
-      use_exposure = use[i], reference_exposure = 0.37, verbose = FALSE
+    one <- fit_trends(
+      x[i, , drop = FALSE],
+      time,
+      family = "nb",
+      exposure = exposure,
+      use_exposure = use[i],
+      reference_exposure = 0.37,
+      verbose = FALSE
     )
     cols <- setdiff(names(one$statistics), "padjust")
     expect_identical(batch$statistics[i, cols], one$statistics[, cols])

@@ -9,7 +9,12 @@ test_that("find_knn matches BiocNeighbors for reference and query searches", {
   expect_identical(actual_ref$idx, expected_ref$index)
   expect_identical(actual_ref$dist, expected_ref$distance)
 
-  expected_query <- BiocNeighbors::queryKNN(reference, query = query, k = 2, BNPARAM = param)
+  expected_query <- BiocNeighbors::queryKNN(
+    reference,
+    query = query,
+    k = 2,
+    BNPARAM = param
+  )
   actual_query <- find_knn(reference, query = query, k = 2, cores = 1L)
   expect_identical(actual_query$idx, expected_query$index)
   expect_identical(actual_query$dist, expected_query$distance)

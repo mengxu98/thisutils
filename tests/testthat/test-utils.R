@@ -68,7 +68,11 @@ test_that("unnest_fun works on basic case", {
 })
 
 test_that("unnest_fun handles empty data", {
-  data <- data.frame(id = integer(0), x = character(0), stringsAsFactors = FALSE)
+  data <- data.frame(
+    id = integer(0),
+    x = character(0),
+    stringsAsFactors = FALSE
+  )
   result <- unnest_fun(data, cols = character(0))
   expect_equal(nrow(result), 0)
 })

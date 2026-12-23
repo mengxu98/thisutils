@@ -2,9 +2,18 @@ test_that("invoke_fun forwards values, argument names, and dots", {
   f <- function(x, y = 2, ...) list(x = x, y = y, dots = list(...))
   expect_identical(invoke_fun(f, list(1, y = 3), z = NULL), f(1, 3, z = NULL))
   expect_identical(invoke_fun(sum, list(1, 2, NA), na.rm = TRUE), 3)
-  expect_identical(invoke_fun(function(...) list(...), list(x = 1), x = 2), list(x = 1, x = 2))
-  expect_error(invoke_fun(function(x) x, list(x = 1), x = 2), "matched by multiple")
-  expect_error(invoke_fun(function(x) x, list(x = 1, unused = 2)), "unused argument")
+  expect_identical(
+    invoke_fun(function(...) list(...), list(x = 1), x = 2),
+    list(x = 1, x = 2)
+  )
+  expect_error(
+    invoke_fun(function(x) x, list(x = 1), x = 2),
+    "matched by multiple"
+  )
+  expect_error(
+    invoke_fun(function(x) x, list(x = 1, unused = 2)),
+    "unused argument"
+  )
   expect_identical(invoke_fun(identity, list(x = NULL)), NULL)
   expect_identical(invoke_fun(identity, pairlist(x = 4)), 4)
   expect_identical(invoke_fun(function() 7, NULL), 7)
@@ -69,8 +78,14 @@ test_that("explicit missing arguments preserve defaults and missing status", {
   expect_identical(invoke_fun(f, args), do.call(f, args))
   expect_identical(invoke_fun(f, list(rlang::missing_arg())), f())
   expect_identical(invoke_fun(f, x = rlang::missing_arg()), f())
-  expect_error(invoke_fun(function(x) x, list(x = rlang::missing_arg())), "missing")
-  expect_identical(invoke_fun(function(...) missing(..1), list(rlang::missing_arg())), TRUE)
+  expect_error(
+    invoke_fun(function(x) x, list(x = rlang::missing_arg())),
+    "missing"
+  )
+  expect_identical(
+    invoke_fun(function(...) missing(..1), list(rlang::missing_arg())),
+    TRUE
+  )
 })
 
 test_that("caller-frame side effects stay in the documented evaluation frame", {
@@ -95,12 +110,24 @@ test_that("visibility and conditions pass through without repeated execution", {
     count <<- count + 1L
     invisible(x)
   }
-  expect_identical(withVisible(invoke_fun(f, list(4))), list(value = 4, visible = FALSE))
+  expect_identical(
+    withVisible(invoke_fun(f, list(4))),
+    list(value = 4, visible = FALSE)
+  )
   expect_identical(count, 1L)
-  condition <- structure(list(message = "sentinel", call = NULL), class = c("invoke_test_error", "error", "condition"))
-  result <- tryCatch(invoke_fun(function(x) stop(condition), list(1)), error = identity)
+  condition <- structure(
+    list(message = "sentinel", call = NULL),
+    class = c("invoke_test_error", "error", "condition")
+  )
+  result <- tryCatch(
+    invoke_fun(function(x) stop(condition), list(1)),
+    error = identity
+  )
   expect_identical(result, condition)
-  expect_warning(invoke_fun(function(x) warning("sentinel warning"), list(1)), "sentinel warning")
+  expect_warning(
+    invoke_fun(function(x) warning("sentinel warning"), list(1)),
+    "sentinel warning"
+  )
 })
 
 test_that("S3 and S4 methods receive the same argument values", {
@@ -121,7 +148,10 @@ test_that("large objects stay outside captured calls", {
 test_that("wide calls and partially named calls preserve values", {
   args <- as.list(seq_len(1000))
   expect_identical(invoke_fun(sum, args), do.call(sum, args))
-  named <- stats::setNames(list(1, NULL, quote(x), 4), c("", "x", "x", NA_character_))
+  named <- stats::setNames(
+    list(1, NULL, quote(x), 4),
+    c("", "x", "x", NA_character_)
+  )
   f <- function(...) list(...)
   expect_identical(invoke_fun(f, named), do.call(f, named, quote = TRUE))
 })
@@ -129,5 +159,8 @@ test_that("wide calls and partially named calls preserve values", {
 test_that("unnamed arguments are forwarded before the named evaluation environment", {
   env <- new.env(parent = baseenv())
   env$join <- function(a, b) paste0(a, b)
-  expect_identical(invoke_fun("join", list("left"), "right", .env = env), "leftright")
+  expect_identical(
+    invoke_fun("join", list("left"), "right", .env = env),
+    "leftright"
+  )
 })

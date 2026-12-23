@@ -45,7 +45,10 @@ test_that("row-variance helpers preserve edge cases and sparse type", {
   filtered <- filter_nonzero_variance_features(mat, 1:2)
   expect_s4_class(filtered, "dgCMatrix")
   expect_identical(dim(filtered), c(1L, 3L))
-  expect_identical(filter_nonzero_variance_features(mat, integer()), mat[integer(), , drop = FALSE])
+  expect_identical(
+    filter_nonzero_variance_features(mat, integer()),
+    mat[integer(), , drop = FALSE]
+  )
 })
 
 test_that("fast_row_vars is stable for data with a large offset", {
@@ -97,7 +100,10 @@ test_that("fused sparse moments preserve the original reduction order", {
   expect_null(sparse_row_moments_impl(x))
   totals <- as.numeric(Matrix::rowSums(x))
   squared@x <- x@x * x@x
-  expected <- pmax((as.numeric(Matrix::rowSums(squared)) - totals^2 / ncol(x)) /
-    (ncol(x) - 1L), 0)
+  expected <- pmax(
+    (as.numeric(Matrix::rowSums(squared)) - totals^2 / ncol(x)) /
+      (ncol(x) - 1L),
+    0
+  )
   expect_identical(fast_row_vars(x), expected)
 })
