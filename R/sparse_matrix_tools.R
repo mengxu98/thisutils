@@ -56,6 +56,12 @@ collapse_sparse_rows <- function(x, group) {
 #' x <- matrix(1:6, nrow = 2)
 #' sum_columns_by_group(x, c("b", "a", "b"))
 sum_columns_by_group <- function(x, groups) {
+  UseMethod("sum_columns_by_group")
+}
+
+#' @rdname sum_columns_by_group
+#' @export
+sum_columns_by_group.default <- function(x, groups) {
   if (length(dim(x)) != 2L) {
     log_message("{.arg x} must be a matrix", message_type = "error")
   }
@@ -77,6 +83,104 @@ sum_columns_by_group <- function(x, groups) {
   out <- x %*% membership
   rownames(out) <- rownames(x)
   colnames(out) <- group_levels
+  out
+}
+
+#' @title Average matrix columns by group
+#'
+#' @md
+#' @inheritParams sum_columns_by_group
+#'
+#' @return A matrix object with one column per group in first-appearance order,
+#'   containing column-wise group means. Row names are preserved.
+#' @export
+#'
+#' @examples
+#' x <- matrix(1:6, nrow = 2)
+#' mean_columns_by_group(x, c("b", "a", "b"))
+mean_columns_by_group <- function(x, groups) {
+  UseMethod("mean_columns_by_group")
+}
+
+#' @rdname mean_columns_by_group
+#' @export
+mean_columns_by_group.default <- function(x, groups) {
+  sums <- sum_columns_by_group(x, groups)
+  groups <- as.character(groups)
+  group_levels <- unique(groups)
+  sizes <- tabulate(match(groups, group_levels), nbins = length(group_levels))
+  if (inherits(sums, "dgCMatrix")) {
+    sums@x <- sums@x / rep(sizes, diff(sums@p))
+    return(sums)
+  }
+  sweep(as.matrix(sums), 2L, sizes, "/")
+}
+
+#' @title Count non-zero entries per row
+#'
+#' @md
+#' @param x A dense or sparse matrix.
+#' @param positive_only Whether to count only strictly positive entries (`> 0`).
+#'   When `FALSE`, counts all non-zero stored entries (`!= 0`). Default is `TRUE`.
+#'
+#' @return A named numeric vector of non-zero entry counts per row.
+#' @export
+#'
+#' @examples
+#' row_nnz(Matrix::Matrix(matrix(c(0, 1, -2, 3), nrow = 2), sparse = TRUE))
+row_nnz <- function(x, positive_only = TRUE) {
+  UseMethod("row_nnz")
+}
+
+#' @rdname row_nnz
+#' @export
+row_nnz.default <- function(x, positive_only = TRUE) {
+  if (inherits(x, "dgCMatrix")) {
+    return(sparse_nnz_impl(
+      x,
+      by_row = TRUE,
+      positive_only = isTRUE(positive_only)
+    ))
+  }
+  out <- if (isTRUE(positive_only)) {
+    as.numeric(Matrix::rowSums(x > 0))
+  } else {
+    as.numeric(Matrix::rowSums(x != 0))
+  }
+  names(out) <- rownames(x)
+  out
+}
+
+#' @title Count non-zero entries per column
+#'
+#' @md
+#' @inheritParams row_nnz
+#'
+#' @return A named numeric vector of non-zero entry counts per column.
+#' @export
+#'
+#' @examples
+#' col_nnz(Matrix::Matrix(matrix(c(0, 1, -2, 3), nrow = 2), sparse = TRUE))
+col_nnz <- function(x, positive_only = TRUE) {
+  UseMethod("col_nnz")
+}
+
+#' @rdname col_nnz
+#' @export
+col_nnz.default <- function(x, positive_only = TRUE) {
+  if (inherits(x, "dgCMatrix")) {
+    return(sparse_nnz_impl(
+      x,
+      by_row = FALSE,
+      positive_only = isTRUE(positive_only)
+    ))
+  }
+  out <- if (isTRUE(positive_only)) {
+    as.numeric(Matrix::colSums(x > 0))
+  } else {
+    as.numeric(Matrix::colSums(x != 0))
+  }
+  names(out) <- colnames(x)
   out
 }
 
@@ -113,7 +217,7 @@ sparse_matrix_maxima <- function(x, margin = 1L, na_rm = TRUE) {
 #' @title Column maxima
 #'
 #' @md
-#' @param x A dense or sparse matrix.
+#' @param x A dense or sparse matrix, or an object with a registered method.
 #' @param na_rm Whether to ignore `NA` values.
 #'
 #' @return A numeric vector of column maxima. Implicit sparse zeros are
@@ -124,6 +228,11 @@ sparse_matrix_maxima <- function(x, margin = 1L, na_rm = TRUE) {
 #' @examples
 #' col_maxs(matrix(c(-2, 0, 3, 1), nrow = 2))
 col_maxs <- function(x, na_rm = TRUE) {
+  UseMethod("col_maxs")
+}
+
+#' @export
+col_maxs.default <- function(x, na_rm = TRUE) {
   if (inherits(x, "sparseMatrix")) {
     return(sparse_matrix_maxima(x, margin = 2L, na_rm = na_rm))
   }
@@ -143,6 +252,11 @@ col_maxs <- function(x, na_rm = TRUE) {
 #' @examples
 #' row_maxs(matrix(c(-2, 0, 3, 1), nrow = 2))
 row_maxs <- function(x, na_rm = TRUE) {
+  UseMethod("row_maxs")
+}
+
+#' @export
+row_maxs.default <- function(x, na_rm = TRUE) {
   if (inherits(x, "sparseMatrix")) {
     return(sparse_matrix_maxima(x, margin = 1L, na_rm = na_rm))
   }

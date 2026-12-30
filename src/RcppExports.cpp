@@ -142,6 +142,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// sparse_nnz_impl
+Rcpp::NumericVector sparse_nnz_impl(Rcpp::S4 x, bool by_row, bool positive_only);
+RcppExport SEXP _thisutils_sparse_nnz_impl(SEXP xSEXP, SEXP by_rowSEXP, SEXP positive_onlySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::S4 >::type x(xSEXP);
+    Rcpp::traits::input_parameter< bool >::type by_row(by_rowSEXP);
+    Rcpp::traits::input_parameter< bool >::type positive_only(positive_onlySEXP);
+    rcpp_result_gen = Rcpp::wrap(sparse_nnz_impl(x, by_row, positive_only));
+    return rcpp_result_gen;
+END_RCPP
+}
 // sparse_row_moments_impl
 SEXP sparse_row_moments_impl(Rcpp::S4 x);
 RcppExport SEXP _thisutils_sparse_row_moments_impl(SEXP xSEXP) {
@@ -190,6 +202,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_thisutils_dense_topk_by_column", (DL_FUNC) &_thisutils_dense_topk_by_column, 3},
     {"_thisutils_sparse_pearson_block_impl", (DL_FUNC) &_thisutils_sparse_pearson_block_impl, 10},
     {"_thisutils_sparse_group_stats_impl", (DL_FUNC) &_thisutils_sparse_group_stats_impl, 4},
+    {"_thisutils_sparse_nnz_impl", (DL_FUNC) &_thisutils_sparse_nnz_impl, 3},
     {"_thisutils_sparse_row_moments_impl", (DL_FUNC) &_thisutils_sparse_row_moments_impl, 1},
     {"_thisutils_split_indices", (DL_FUNC) &_thisutils_split_indices, 2},
     {"_thisutils_table_to_matrix", (DL_FUNC) &_thisutils_table_to_matrix, 5},

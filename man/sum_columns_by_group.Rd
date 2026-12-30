@@ -2,9 +2,12 @@
 % Please edit documentation in R/sparse_matrix_tools.R
 \name{sum_columns_by_group}
 \alias{sum_columns_by_group}
+\alias{sum_columns_by_group.default}
 \title{Sum matrix columns by group}
 \usage{
 sum_columns_by_group(x, groups)
+
+\method{sum_columns_by_group}{default}(x, groups)
 }
 \arguments{
 \item{x}{A numeric matrix or a two-dimensional matrix object that supports

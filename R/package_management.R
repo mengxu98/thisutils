@@ -19,7 +19,7 @@
 #' installation in a supervised R subprocess and terminates only that process
 #' tree on timeout. Default is `Inf`.
 #' @param load Whether to load packages after successful installation.
-#' Uses [do.call] dispatch to avoid CRAN static checks on [base::library].
+#' Uses `do.call()` to invoke `library()`.
 #' Default is `FALSE`.
 #' @param cores Number of workers used by [pak::pkg_install()]. Use `NULL`
 #' (the default) to let pak select its worker count automatically.
@@ -62,22 +62,42 @@ check_r <- function(
     )
   }
   packages <- as.character(packages)
-  pak_subprocess_timeout <- Sys.getenv(
-    "PKG_SUBPROCESS_TIMEOUT",
-    unset = NA_character_
-  )
-  if (is.na(pak_subprocess_timeout) || !nzchar(pak_subprocess_timeout)) {
-    Sys.setenv(PKG_SUBPROCESS_TIMEOUT = "30000")
-    on.exit(
-      if (is.na(pak_subprocess_timeout)) {
-        Sys.unsetenv("PKG_SUBPROCESS_TIMEOUT")
-      } else {
-        Sys.setenv(PKG_SUBPROCESS_TIMEOUT = pak_subprocess_timeout)
-      },
-      add = TRUE
-    )
-  }
   search_libs <- unique(c(lib, .libPaths()))
+  plain_names <- length(packages) > 0L &&
+    !anyNA(packages) &&
+    !any(grepl("[/@=]", packages))
+  cached_status <- NULL
+  if (plain_names && !isTRUE(force)) {
+    unique_names <- unique(packages)
+    cached_status <- stats::setNames(
+      lapply(unique_names, function(pkg_name) {
+        isTRUE(check_pkg_status(pkg_name, version = NULL, lib = search_libs))
+      }),
+      unique_names
+    )
+    all_found <- all(vapply(cached_status, isTRUE, logical(1L)))
+    if (all_found) {
+      if (!isFALSE(verbose)) {
+        log_message(
+          "{.pkg {unique_names}} installed successfully",
+          message_type = "success",
+          verbose = verbose
+        )
+      }
+      if (isTRUE(load)) {
+        load_packages(unique_names, lib = search_libs, verbose = verbose)
+      }
+      return(invisible(cached_status))
+    }
+    if (
+      !isTRUE(install) &&
+        !isTRUE(strict) &&
+        isFALSE(verbose) &&
+        !isTRUE(load)
+    ) {
+      return(invisible(cached_status))
+    }
+  }
   package_info <- lapply(packages, function(pkg) {
     version <- NULL
     remote <- NULL
@@ -131,7 +151,11 @@ check_r <- function(
     )) &&
       check_r_remote_status(info, lib = search_libs)
   }
-  status_list <- lapply(package_info, package_available)
+  status_list <- if (!is.null(cached_status)) {
+    cached_status
+  } else {
+    lapply(package_info, package_available)
+  }
   needs_install <- !vapply(status_list, isTRUE, logical(1)) | isTRUE(force)
 
   error_details <- list()
@@ -159,6 +183,21 @@ check_r <- function(
       }
     }
   } else if (length(packages_to_install) > 0L) {
+    pak_subprocess_timeout <- Sys.getenv(
+      "PKG_SUBPROCESS_TIMEOUT",
+      unset = NA_character_
+    )
+    if (is.na(pak_subprocess_timeout) || !nzchar(pak_subprocess_timeout)) {
+      Sys.setenv(PKG_SUBPROCESS_TIMEOUT = "30000")
+      on.exit(
+        if (is.na(pak_subprocess_timeout)) {
+          Sys.unsetenv("PKG_SUBPROCESS_TIMEOUT")
+        } else {
+          Sys.setenv(PKG_SUBPROCESS_TIMEOUT = pak_subprocess_timeout)
+        },
+        add = TRUE
+      )
+    }
     log_message(
       "Installing {.val {length(packages_to_install)}} R packages...",
       message_type = "running",
@@ -588,7 +627,7 @@ remove_r <- function(
 #' @param pkg A single package name.
 #' @param version Exact version to match, or `NULL` to check only for installation.
 #' @param lib Library directories in search order. By default, all directories
-#'   in [.libPaths()] are searched. Only the first installation of `pkg` counts.
+#'   in `.libPaths()` are searched. Only the first installation of `pkg` counts.
 #'
 #' @return `TRUE` if the first installation satisfies the request, otherwise `FALSE`.
 #'
@@ -598,29 +637,74 @@ check_pkg_status <- function(
   version = NULL,
   lib = .libPaths()
 ) {
-  if (!is.character(pkg) || length(pkg) != 1L || is.na(pkg) || !nzchar(pkg)) {
+  if (
+    !is.character(pkg) ||
+      length(pkg) != 1L ||
+      is.na(pkg) ||
+      !nzchar(pkg) ||
+      length(lib) == 0L
+  ) {
     return(FALSE)
   }
-  search_libs <- normalizePath(lib, winslash = "/", mustWork = FALSE)
   found <- find.package(pkg, lib.loc = lib, quiet = TRUE)
-  if (
-    length(found) > 0L &&
-      nzchar(found[[1L]]) &&
-      normalizePath(dirname(found[[1L]]), winslash = "/", mustWork = FALSE) %in%
+  if (length(found) > 0L && nzchar(found[[1L]])) {
+    found_dir <- dirname(found[[1L]])
+    in_lib <- found_dir %in% lib
+    if (!in_lib) {
+      search_libs <- normalizePath(lib, winslash = "/", mustWork = FALSE)
+      in_lib <- normalizePath(found_dir, winslash = "/", mustWork = FALSE) %in%
         search_libs
-  ) {
-    if (is.null(version)) {
-      return(TRUE)
     }
-    installed_version <- tryCatch(
-      utils::packageDescription(
-        pkg,
-        lib.loc = dirname(found[[1L]]),
-        fields = "Version"
-      ),
-      error = function(...) NA_character_
-    )
-    return(isTRUE(as.character(installed_version) == as.character(version)))
+    if (in_lib) {
+      if (is.null(version)) {
+        return(TRUE)
+      }
+      installed_version <- tryCatch(
+        utils::packageDescription(
+          pkg,
+          lib.loc = found_dir,
+          fields = "Version"
+        ),
+        error = function(...) NA_character_
+      )
+      return(isTRUE(as.character(installed_version) == as.character(version)))
+    }
+  }
+  existing <- dir.exists(lib)
+  if (any(existing)) {
+    desc_paths <- file.path(lib[existing], pkg, "DESCRIPTION")
+    hits <- which(file.exists(desc_paths))
+    if (length(hits) > 0L) {
+      for (hit in hits) {
+        dcf <- tryCatch(
+          read.dcf(desc_paths[[hit]], fields = c("Package", "Version")),
+          error = function(...) NULL
+        )
+        if (is.null(dcf) || nrow(dcf) < 1L) {
+          next
+        }
+        installed_pkg <- as.character(dcf[1L, "Package"])
+        installed_version <- as.character(dcf[1L, "Version"])
+        valid_version <- !is.na(installed_version) &&
+          nzchar(installed_version) &&
+          !is.null(tryCatch(
+            numeric_version(installed_version),
+            error = function(...) NULL
+          ))
+        if (identical(installed_pkg, pkg) && valid_version) {
+          return(
+            is.null(version) ||
+              isTRUE(installed_version == as.character(version))
+          )
+        }
+      }
+      if (all(existing)) {
+        return(FALSE)
+      }
+    }
+    if (all(existing)) {
+      return(FALSE)
+    }
   }
   installed <- tryCatch(
     utils::installed.packages(lib.loc = lib),

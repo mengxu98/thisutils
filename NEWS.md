@@ -1,9 +1,10 @@
-# thisutils (development version)
+# thisutils 0.5.5
 
-* **fix**: Search all configured libraries in `check_pkg_status()` and compare exact
-  versions against the first installation found.
-* **perf**: Skip CPU detection for `detect_cores(max_threads = 1)` when no session
-  count is supplied.
+* **feat**: Compute detection counts, maxima and grouped summaries on sparse matrices.
+* **fix**: Search all configured libraries in `check_pkg_status()` and check the version
+  of the first installation found.
+* **perf**: Reuse package availability checks and skip CPU detection for single-threaded
+  calls to `detect_cores()` when no session count is supplied.
 
 # thisutils 0.5.4
 

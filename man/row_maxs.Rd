@@ -7,7 +7,7 @@
 row_maxs(x, na_rm = TRUE)
 }
 \arguments{
-\item{x}{A dense or sparse matrix.}
+\item{x}{A dense or sparse matrix, or an object with a registered method.}
 
 \item{na_rm}{Whether to ignore \code{NA} values.}
 }

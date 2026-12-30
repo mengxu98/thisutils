@@ -41,7 +41,7 @@ installation in a supervised R subprocess and terminates only that process
 tree on timeout. Default is \code{Inf}.}
 
 \item{load}{Whether to load packages after successful installation.
-Uses \link{do.call} dispatch to avoid CRAN static checks on \link[base:library]{base::library}.
+Uses \code{do.call()} to invoke \code{library()}.
 Default is \code{FALSE}.}
 
 \item{cores}{Number of workers used by \code{\link[pak:pkg_install]{pak::pkg_install()}}. Use \code{NULL}

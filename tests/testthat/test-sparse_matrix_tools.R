@@ -302,3 +302,114 @@ test_that("sparse group statistics do not initialize the random seed", {
     }
   )
 })
+
+test_that("as_dgc_matrix, row_nnz, col_nnz, and mean_columns_by_group handle sparse and dense matrices", {
+  dense <- matrix(
+    c(0, 2, -1, 0, 3, 4, 0, 0, 5),
+    nrow = 3,
+    dimnames = list(paste0("g", 1:3), paste0("c", 1:3))
+  )
+  sp <- as_dgc_matrix(dense)
+  expect_s4_class(sp, "dgCMatrix")
+  expect_equal(as.matrix(sp), dense)
+
+  expect_identical(row_nnz(sp, positive_only = TRUE), c(g1 = 0, g2 = 2, g3 = 2))
+  expect_identical(
+    row_nnz(sp, positive_only = FALSE),
+    c(g1 = 0, g2 = 2, g3 = 3)
+  )
+  expect_identical(col_nnz(sp, positive_only = TRUE), c(c1 = 1, c2 = 2, c3 = 1))
+  expect_identical(
+    col_nnz(sp, positive_only = FALSE),
+    c(c1 = 2, c2 = 2, c3 = 1)
+  )
+  expect_identical(
+    row_nnz(dense, positive_only = TRUE),
+    c(g1 = 0, g2 = 2, g3 = 2)
+  )
+  expect_identical(
+    col_nnz(dense, positive_only = FALSE),
+    c(c1 = 2, c2 = 2, c3 = 1)
+  )
+
+  means_sp <- mean_columns_by_group(sp, c("b", "a", "b"))
+  means_dn <- mean_columns_by_group(dense, c("b", "a", "b"))
+  expect_s4_class(means_sp, "dgCMatrix")
+  expect_equal(as.matrix(means_sp), means_dn)
+  expect_identical(colnames(means_sp), c("b", "a"))
+  expect_equal(
+    unname(as.matrix(means_sp)),
+    unname(cbind((dense[, 1] + dense[, 3]) / 2, dense[, 2]))
+  )
+
+  na_dense <- matrix(
+    c(1, NA, 2, 3),
+    nrow = 2,
+    dimnames = list(c("g1", "g2"), c("c1", "c2"))
+  )
+  na_sp <- as_dgc_matrix(na_dense)
+  expect_identical(
+    row_nnz(na_sp, positive_only = TRUE),
+    row_nnz(na_dense, positive_only = TRUE)
+  )
+  expect_identical(
+    row_nnz(na_sp, positive_only = FALSE),
+    row_nnz(na_dense, positive_only = FALSE)
+  )
+  expect_identical(
+    col_nnz(na_sp, positive_only = TRUE),
+    col_nnz(na_dense, positive_only = TRUE)
+  )
+  expect_identical(
+    col_nnz(na_sp, positive_only = FALSE),
+    col_nnz(na_dense, positive_only = FALSE)
+  )
+
+  edge_sp <- Matrix::sparseMatrix(
+    i = c(1L, 2L, 3L, 4L, 1L, 2L, 4L),
+    j = c(1L, 1L, 2L, 2L, 3L, 3L, 4L),
+    x = c(2.0, -3.0, 0.0, NA_real_, NaN, 5.0, 1.0),
+    dims = c(5L, 5L),
+    dimnames = list(paste0("r", 1:5), paste0("c", 1:5))
+  )
+  expect_identical(
+    row_nnz(edge_sp, positive_only = TRUE),
+    stats::setNames(as.numeric(Matrix::rowSums(edge_sp > 0)), rownames(edge_sp))
+  )
+  expect_identical(
+    row_nnz(edge_sp, positive_only = FALSE),
+    stats::setNames(
+      as.numeric(Matrix::rowSums(edge_sp != 0)),
+      rownames(edge_sp)
+    )
+  )
+  expect_identical(
+    col_nnz(edge_sp, positive_only = TRUE),
+    stats::setNames(as.numeric(Matrix::colSums(edge_sp > 0)), colnames(edge_sp))
+  )
+  expect_identical(
+    col_nnz(edge_sp, positive_only = FALSE),
+    stats::setNames(
+      as.numeric(Matrix::colSums(edge_sp != 0)),
+      colnames(edge_sp)
+    )
+  )
+  empty_r <- edge_sp[integer(0L), , drop = FALSE]
+  empty_c <- edge_sp[, integer(0L), drop = FALSE]
+  expect_identical(
+    row_nnz(empty_r),
+    stats::setNames(as.numeric(Matrix::rowSums(empty_r > 0)), rownames(empty_r))
+  )
+  expect_identical(
+    col_nnz(empty_r),
+    stats::setNames(as.numeric(Matrix::colSums(empty_r > 0)), colnames(empty_r))
+  )
+  expect_identical(
+    row_nnz(empty_c),
+    stats::setNames(as.numeric(Matrix::rowSums(empty_c > 0)), rownames(empty_c))
+  )
+  expect_identical(
+    col_nnz(empty_c),
+    stats::setNames(as.numeric(Matrix::colSums(empty_c > 0)), colnames(empty_c))
+  )
+})

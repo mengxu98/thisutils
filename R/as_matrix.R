@@ -25,6 +25,16 @@ as_matrix <- function(
   x,
   return_sparse = FALSE
 ) {
+  if (
+    isS4(x) &&
+      !inherits(x, "sparseMatrix") &&
+      methods::canCoerce(x, "dgCMatrix")
+  ) {
+    if (return_sparse) {
+      return(methods::as(x, "dgCMatrix"))
+    }
+    return(as.matrix(x))
+  }
   if (!inherits(x, "sparseMatrix")) {
     if (return_sparse) {
       return(
@@ -40,9 +50,27 @@ as_matrix <- function(
   )
 }
 
+#' @title Coerce a matrix-like object to `dgCMatrix`
+#'
+#' @md
+#' @param x A dense matrix, sparse `Matrix`, data frame, or S4 matrix coercible
+#'   to `dgCMatrix`.
+#'
+#' @return A `dgCMatrix` object.
+#'
+#' @export
+#'
+#' @examples
+#' as_dgc_matrix(matrix(c(1, 0, 2, 0), nrow = 2))
 as_dgc_matrix <- function(x) {
+  if (inherits(x, "dgCMatrix")) {
+    return(x)
+  }
+  if (isS4(x) && !inherits(x, "Matrix") && methods::canCoerce(x, "dgCMatrix")) {
+    return(methods::as(x, "dgCMatrix"))
+  }
   if (!inherits(x, "sparseMatrix")) {
-    x <- Matrix::Matrix(x, sparse = TRUE)
+    x <- Matrix::Matrix(as_matrix(x), sparse = TRUE)
   }
   if (inherits(x, "dgCMatrix")) {
     return(x)

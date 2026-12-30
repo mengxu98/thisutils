@@ -12,7 +12,7 @@ check_pkg_status(pkg, version = NULL, lib = .libPaths())
 \item{version}{Exact version to match, or \code{NULL} to check only for installation.}
 
 \item{lib}{Library directories in search order. By default, all directories
-in \code{\link[=.libPaths]{.libPaths()}} are searched. Only the first installation of \code{pkg} counts.}
+in \code{.libPaths()} are searched. Only the first installation of \code{pkg} counts.}
 }
 \value{
 \code{TRUE} if the first installation satisfies the request, otherwise \code{FALSE}.
